@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gofix — Online avtoservis</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="style.css">
+<base target="_blank">
+</head>
+<body>
+<div id="app">
+  <aside class="side" id="side">
+    <div class="logo">Gofi<i>x</i><small>Online avtoservis</small></div>
+    <nav id="nav"></nav>
+    <div class="sidefoot" id="sidefoot"></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="burger" id="burger" aria-label="Menyu"></button>
+      <div class="city" id="city"></div>
+      <label class="search"><span id="sIc"></span><input id="q" placeholder="Xizmat yoki ustani qidirish..."></label>
+      <button class="bell" id="bell" title="Xabarnomalar"><span id="bIc"></span><i id="bellN" hidden></i></button>
+      <button class="user" id="userBtn"><span class="ava" id="ava">?</span><span id="uname">Kirish</span></button>
+    </header>
+    <main id="view"></main>
+  </div>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet" id="sheet"></div></div>
+<div class="modal" id="modal" hidden><div class="box" id="box"></div></div>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
