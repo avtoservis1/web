@@ -922,6 +922,6 @@ function aiPage(){
 
 /* ---------- ishga tushirish ---------- */
 $('#city').innerHTML=I('pin',17)+' Toshkent shahri';$('#sIc').innerHTML=I('search',17);$('#bIc').innerHTML=I('bell',20);$('#burger').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
-$('#sidefoot').innerHTML=`<b>${I('phone',14)} +998 78 123 45 67</b>Qo'ng'iroq bepul, 24/7`;
+$('#sidefoot').innerHTML=`<b>${I('phone',14)} +998 77 090 73 94</b>Qo'ng'iroq bepul, 24/7`;
 getLocation();drawNav();unread();
 if(S.token)go('home');else loginScreen();
