@@ -5,10 +5,10 @@
 const API='https://1-production-9aab.up.railway.app';
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
-const S={token:localStorage.getItem('token'),uid:localStorage.getItem('user_id'),name:localStorage.getItem('user_name'),phone:localStorage.getItem('phone'),role:localStorage.getItem('role'),lat:41.3111,lng:69.2797,cats:[],pricing:null,page:'home',unread:0,locOK:false};
+const S={token:localStorage.getItem('token'),uid:localStorage.getItem('user_id'),name:localStorage.getItem('user_name'),phone:localStorage.getItem('phone'),role:localStorage.getItem('role'),lat:41.3111,lng:69.2797,cats:[],profs:null,pricing:null,page:'home',unread:0,locOK:false};
 
 /* ---------- SVG ikonkalar ---------- */
-const P={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',users:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/>',file:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',car:'<path d="M5 16v-5l2-5h10l2 5v5M3 16h18v3H3z"/><circle cx="7.5" cy="13" r=".6"/><circle cx="16.5" cy="13" r=".6"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',chev:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 6-6 6 6 6"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',truck:'<path d="M2 17V6h11v11M13 9h4l4 4v4h-3M2 17h2M8 17h7"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3M6 8h6"/>',disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',tire:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',crown:'<path d="m3 7 4 4 5-7 5 7 4-4-2 12H5z"/>',star:'<path fill="currentColor" stroke="none" d="m12 2.5 3 6.3 6.9.9-5 4.8 1.3 6.8-6.2-3.5-6.2 3.5 1.3-6.8-5-4.8 6.9-.9z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-5.5A8 8 0 1 1 21 12z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',check:'<path d="m5 12 5 5L20 7"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/>',wash:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12M16 5c3 1 5 4 5 8M12 9c2 1 3 3 3 5"/>',bolt2:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',premium:'<path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/>',nav:'<path d="m3 11 19-8-8 19-2-9z"/>',spark:'<path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M19 5l-2.5 2.5M7.5 16.5 5 19"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const P={headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.7-1.8 2.5-4 2.5h-1"/>',home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',users:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/>',file:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',car:'<path d="M5 16v-5l2-5h10l2 5v5M3 16h18v3H3z"/><circle cx="7.5" cy="13" r=".6"/><circle cx="16.5" cy="13" r=".6"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',chev:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 6-6 6 6 6"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',truck:'<path d="M2 17V6h11v11M13 9h4l4 4v4h-3M2 17h2M8 17h7"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3M6 8h6"/>',disc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',tire:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',crown:'<path d="m3 7 4 4 5-7 5 7 4-4-2 12H5z"/>',star:'<path fill="currentColor" stroke="none" d="m12 2.5 3 6.3 6.9.9-5 4.8 1.3 6.8-6.2-3.5-6.2 3.5 1.3-6.8-5-4.8 6.9-.9z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-5.5A8 8 0 1 1 21 12z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',check:'<path d="m5 12 5 5L20 7"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/>',wash:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12M16 5c3 1 5 4 5 8M12 9c2 1 3 3 3 5"/>',bolt2:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',premium:'<path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/>',nav:'<path d="m3 11 19-8-8 19-2-9z"/>',spark:'<path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M19 5l-2.5 2.5M7.5 16.5 5 19"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const I=(n,s=20)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]||''}</svg>`;
 const stars=(r,s=14)=>{let h='';for(let i=0;i<5;i++)h+=`<svg class="i ${i<Math.round(r)?'':'off'}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${P.star}</svg>`;return `<span class="stars">${h}</span>`};
 const CAR=`<svg class="car" viewBox="0 0 520 220" fill="none"><defs><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3550"/><stop offset="1" stop-color="#070b16"/></linearGradient></defs><ellipse cx="260" cy="196" rx="230" ry="14" fill="#000" opacity=".45"/><path d="M40 160c0-22 8-34 30-40l60-12 40-40c10-9 24-14 40-14h110c20 0 34 6 48 20l34 32 38 8c20 4 32 14 32 34v14c0 8-6 14-14 14H54c-8 0-14-6-14-14z" fill="url(#bd)" stroke="#3d4d78" stroke-width="1.5"/><path d="M178 70c8-7 18-10 30-10h104c14 0 24 4 34 13l24 24H146z" fill="#0d1428" stroke="#3d4d78"/><circle cx="118" cy="172" r="34" fill="#05070d" stroke="#46557f" stroke-width="3"/><circle cx="118" cy="172" r="17" fill="#1b2440"/><circle cx="410" cy="172" r="34" fill="#05070d" stroke="#46557f" stroke-width="3"/><circle cx="410" cy="172" r="17" fill="#1b2440"/><path d="M458 126l30 4c6 1 8 5 8 10l-30-2z" fill="#9ec5ff"/><path d="M62 132l20-2 6 8-26 2z" fill="#ff5b5b" opacity=".8"/><path d="M458 126l60 10" stroke="#6ca8ff" stroke-width="10" opacity=".25" stroke-linecap="round"/></svg>`;
@@ -44,18 +44,18 @@ function isOpenNow(s){const pt=s.provider_type||'auto_service';if(pt!=='auto_ser
 function closedWarn(name){alert(`${name||'Bu servis'} hozir ishlamayapti — ish vaqti tugagan yoki bugun dam olish kuni. Iltimos, ish vaqtida qayta urinib ko'ring.`)}
 
 /* ---------- nav ---------- */
-const NAV=[['home','home','Bosh sahifa'],['types','grid','Xizmat turlari'],['masters','users','Ustalar va servislar'],['ai','spark','AI yordamchi'],['orders','file','Buyurtmalarim'],['cars','car','Mening mashinalarim'],['history','clock','Buyurtmalar tarixi'],['profile','settings','Profil sozlamalari']];
+const NAV=[['home','home','Bosh sahifa'],['types','grid','Xizmatlar'],['masters','users','Ustalar va servislar'],['orders','file','Buyurtmalarim'],['cars','car','Mening mashinalarim'],['notifs','chat','Xabarlar'],['history','clock','Buyurtmalar tarixi'],['faq','help',"Ko'p beriladigan savollar"],['profile','settings','Profil sozlamalari']];
 const TABS=['home','orders','masters','profile'];
 let CHAT_TIMER=null;
 function stopChat(){if(CHAT_TIMER){clearInterval(CHAT_TIMER);CHAT_TIMER=null}}
 function drawNav(){
-  $('#nav').innerHTML=NAV.map(n=>`<a data-p="${n[0]}" class="${S.page===n[0]?'on':''}">${I(n[1],19)}${n[2]}${n[0]==='orders'&&S.unread?`<span class="bdg">${S.unread}</span>`:''}</a>`).join('');
+  $('#nav').innerHTML=NAV.map(n=>`<a data-p="${n[0]}" class="${S.page===n[0]?'on':''}">${I(n[1],19)}${n[2]}${n[0]==='notifs'&&S.unread?`<span class="bdg">${S.unread}</span>`:''}</a>`).join('');
   $('#tabbar').innerHTML=NAV.filter(n=>TABS.includes(n[0])).map(n=>`<a data-p="${n[0]}" class="${S.page===n[0]?'on':''}">${I(n[1],22)}${n[2].split(' ')[0]}</a>`).join('');
   document.body.classList.toggle('aipage',S.page==='ai');
   $('#bellN').hidden=!S.unread;$('#bellN').textContent=S.unread;
   $('#uname').textContent=S.name||'Kirish';$('#ava').textContent=(S.name||'?')[0].toUpperCase();
 }
-function go(p,arg){stopChat();killMaps();closeSheet();if(p!=='search'&&$('#q'))$('#q').value='';S.page=p;drawNav();scrollTo(0,0);$('#view').innerHTML='<div class="empty full">Yuklanmoqda...</div>';const PG={home,types:typesPage,masters:mastersPage,orders:ordersPage,cars:carsPage,history:historyPage,profile:profilePage,notifs:notifsPage,ai:aiPage};(PG[p]||home)(arg)}
+function go(p,arg){if(p==='notifs'&&!need())return;stopChat();killMaps();closeSheet();if(p!=='search'&&$('#q'))$('#q').value='';S.page=p;drawNav();scrollTo(0,0);$('#view').innerHTML='<div class="empty full">Yuklanmoqda...</div>';const PG={home,types:typesPage,masters:mastersPage,orders:ordersPage,cars:carsPage,history:historyPage,profile:profilePage,notifs:notifsPage,ai:aiPage,faq:faqPage,profs:professionsPage};(PG[p]||home)(arg)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a){go(a.dataset.p);document.body.classList.remove('menu')}});
 $('#burger').onclick=()=>document.body.classList.toggle('menu');
 $('#bell').onclick=()=>{if(!need())return;go('notifs')};
@@ -262,8 +262,53 @@ const phoneSheet=(title,sub,pricingField)=>{loadPricing().then(()=>{const ph=(S.
 /* =====================================================================
    BOSH SAHIFA — main.dart dagi HomeTab bilan bir xil
    ===================================================================== */
+/* ---- Bosh sahifa bannerlari: har 4 soniyada chapdan o'ngga almashadi ---- */
+const HERO_FILES=['banner.png','banner3.png','banner4.png','banner5.png','banner6.png'];
+const HERO={i:0,hold:false,last:Date.now()};
+function heroDots(box){const n=box.querySelectorAll('.hs').length;box.querySelector('.hdots').innerHTML=n>1?Array.from({length:n},(_,j)=>`<i data-k="${j}" class="${j===HERO.i?'on':''}"></i>`).join(''):''}
+function heroShow(k,dir){
+  const box=$('#heroSl');if(!box)return;
+  const sl=[...box.querySelectorAll('.hs')];if(sl.length<2)return;
+  k=((k%sl.length)+sl.length)%sl.length;
+  if(k===HERO.i||!sl[HERO.i])return;
+  if(!dir)dir=1;                       // 1: oldinga (o'ngdan chapga), -1: orqaga (chapdan o'ngga)
+  HERO.last=Date.now();
+  const cur=sl[HERO.i],nxt=sl[k];
+  sl.forEach(x=>{if(x!==cur&&x!==nxt)x.classList.remove('on','out','rev','left')});
+  // yangi banner kirish tomonida (oldinga - o'ng, orqaga - chap) animatsiyasiz joylashtiriladi
+  nxt.classList.add('reset');nxt.classList.remove('on','out','rev');nxt.classList.toggle('left',dir<0);void nxt.offsetWidth;nxt.classList.remove('reset');
+  // keyin ikkalasi bir vaqtda suriladi
+  cur.classList.remove('on','left');cur.classList.add('out');cur.classList.toggle('rev',dir<0);nxt.classList.add('on');
+  HERO.i=k;
+  box.querySelectorAll('.hdots i').forEach((d,j)=>d.classList.toggle('on',j===k));
+  setTimeout(()=>{if(cur.classList.contains('out')){cur.classList.add('reset');cur.classList.remove('out','rev','left');void cur.offsetWidth;cur.classList.remove('reset')}},900);
+}
+function heroBad(img){   // rasm topilmasa — shu banner olib tashlanadi
+  const box=$('#heroSl');const sl=img.closest('.hs');if(!box||!sl)return;
+  sl.remove();
+  const left=[...box.querySelectorAll('.hs')];
+  if(!left.length){box.style.display='none';return}
+  left.forEach((x,j)=>{x.classList.remove('out','rev','left');x.classList.toggle('on',j===0)});
+  HERO.i=0;heroDots(box);
+}
+setInterval(()=>{if(HERO.hold||document.hidden||Date.now()-HERO.last<4000)return;heroShow(HERO.i+1,1)},500);
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('#heroDots i');if(d){const k=+d.dataset.k;return heroShow(k,k>HERO.i?1:-1)}});
+document.addEventListener('mouseover',e=>{if(e.target.closest&&e.target.closest('#heroSl'))HERO.hold=true});
+document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('#heroSl'))HERO.hold=false});
+(()=>{let x0=null;
+  document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('#heroSl');x0=b?e.touches[0].clientX:null;if(b)HERO.hold=true},{passive:true});
+  document.addEventListener('touchend',e=>{HERO.hold=false;if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)heroShow(HERO.i+(dx<0?1:-1),dx<0?1:-1)},{passive:true});
+})();
+/* Sichqoncha bilan sudrash (kompyuterda): chapga sudrasangiz - keyingisi, o'ngga - oldingisi */
+(()=>{let mx=null;
+  document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.closest('#heroSl');if(b&&e.button===0){mx=e.clientX;HERO.hold=true}});
+  document.addEventListener('mouseup',e=>{if(mx===null)return;const dx=e.clientX-mx;mx=null;if(Math.abs(dx)>40)heroShow(HERO.i+(dx<0?1:-1),dx<0?1:-1)});
+  document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#heroSl'))e.preventDefault()});
+})();
+
 async function home(){
-  await Promise.all([loadCats(),loadPricing(),getLocation()]);
+  HERO.i=0;
+  await Promise.all([loadCats(),loadPricing(),getLocation(),loadProfs()]);
   const extra=S.cats.filter(c=>c.id==='evacuator'||c.id==='fuel');
   extra.sort((a,b)=>a.id==='evacuator'?-1:1);
   const price=id=>{if(!S.pricing)return'';if(id==='evacuator')return money(S.pricing.evacuator_price);if(id==='fuel')return money(S.pricing.fuel_delivery_fee);return''};
@@ -272,13 +317,16 @@ async function home(){
   const plainRow=(icon,label,act)=>`<div class="svcrow" data-${act}="1"><div class="ic c2" style="width:42px;height:42px;margin:0;flex:none">${I(icon,20)}</div><span class="nm">${label}</span><span style="color:var(--t3)">${I('chev',18)}</span></div>`;
 
   $('#view').innerHTML=`<div class="col">
-   <div class="hero2"><img src="banner.png" alt="GoFix" onerror="this.parentElement.style.display='none'"><a class="hero-hot" data-p="types" title="Xizmat tanlash"></a></div>
+   <div class="hero2" id="heroSl">${HERO_FILES.map((f,k)=>`<div class="hs ${k===0?'on':''}"><span class="hb" style="background-image:url('${f}')"></span><img src="${f}" alt="GoFix ${k+1}" onerror="heroBad(this)"></div>`).join('')}<div class="hdots" id="heroDots">${HERO_FILES.map((_,k)=>`<i data-k="${k}" class="${k===0?'on':''}"></i>`).join('')}</div></div>
    <div class="grid4">
      <div class="feat f1" id="w-near"><span class="fi">${I('nav',24)}</span><b>Yaqin atrofdagi servislar</b><small>Atrofingizdagi servislarni xaritada toping</small><span class="go">${I('arrow',16)}</span></div>
-     <div class="feat f2" id="w-cars"><span class="fi">${I('car',24)}</span><b>Mashinalarim</b><small>Avtomobilingiz haqida ma'lumotlar</small><span class="go">${I('arrow',16)}</span></div>
      <div class="feat f3" id="w-masters"><span class="fi">${I('users',24)}</span><b>Kategoriya bo'yicha</b><small>Ustalarni kasbi bo'yicha tanlang</small><span class="go">${I('arrow',16)}</span></div>
      <div class="feat f4" id="w-prem"><span class="fi">${I('crown',24)}</span><b>Premium servis</b><small>VIP xizmatlar va imtiyozlar</small><span class="go">${I('arrow',16)}</span></div>
+     <div class="feat f2" id="w-cars"><span class="fi">${I('car',24)}</span><b>Mashinalarim</b><small>Avtomobilingiz haqida ma'lumotlar</small><span class="go">${I('arrow',16)}</span></div>
    </div>
+   <section class="card" id="profCard"><h2 class="sec">Usta kategoriyasi<a id="profAll">Barchasi ${I('chev',13)}</a></h2>
+     <div class="profrow" id="profRow"></div>
+   </section>
    <section class="card"><h2 class="sec">Xizmat turlari</h2>
      <div class="svcrow" data-p="types"><div class="ic c2" style="width:46px;height:46px;margin:0;flex:none">${I('wrench',22)}</div><div style="flex:1"><b style="font-size:14px">Xizmat turlarini ko'rish</b><br><small style="color:var(--t2)">Sedan va Krossover uchun narxlar</small></div><span style="color:var(--t3)">${I('chev',18)}</span></div>
    </section>
@@ -286,16 +334,17 @@ async function home(){
      ${extra.map(extraRow).join('')}
      ${plainRow('wash','Moyka manzillari','loc-carwash')}
      ${plainRow('fuel','Zapravka manzillari','loc-gasstation')}
-     ${plainRow('zap','Elektr dastavka','call-electric')}
-     ${plainRow('wash','Moyka chaqirish','call-carwash')}
    </section>
   </div>
   <div class="col">
    <div class="card" id="aiCard"></div>
+   <div class="card faqcard" data-p="faq"><span class="faqic">${I('help',22)}</span><div style="flex:1"><b>Ko'p beriladigan savollar</b><small>Savolingiz bormi? Javoblar va AI yordam</small></div><span style="color:var(--t3)">${I('chev',18)}</span></div>
    <div class="card"><h2 class="sec">Tezkor harakatlar</h2>
      <div class="act">
        <div id="q-evac"><span class="ai a">${I('truck',22)}</span>Evakuator chaqirish</div>
        <div id="q-fuel"><span class="ai g">${I('fuel',22)}</span>Benzin yetkazish</div>
+       <div id="q-electric"><span class="ai v">${I('zap',22)}</span>Elektr dastavka</div>
+       <div id="q-carwash"><span class="ai o">${I('wash',22)}</span>Moyka chaqirish</div>
      </div>
    </div>
    <div class="card" id="nearCard"><h2 class="sec">Yaqin atrofdagi servislar</h2><div class="empty">Yuklanmoqda...</div></div>
@@ -312,9 +361,10 @@ async function home(){
   $$('#view [data-extra]').forEach(el=>{const c=S.cats.find(x=>x.id===el.dataset.extra);el.onclick=()=>locationChoice(c.id,c.name)});
   $$('#view [data-loc-carwash]').forEach(el=>el.onclick=()=>locationsPage('carwash','Moyka manzillari'));
   $$('#view [data-loc-gasstation]').forEach(el=>el.onclick=()=>locationsPage('gasstation','Zapravka manzillari'));
-  $$('#view [data-call-electric]').forEach(el=>el.onclick=()=>phoneSheet('Elektr dastavka','Elektr dastavka chaqirish uchun qo\'ng\'iroq qiling','electric_delivery_phone'));
-  $$('#view [data-call-carwash]').forEach(el=>el.onclick=()=>phoneSheet('Moyka chaqirish','Moyka chaqirish uchun qo\'ng\'iroq qiling','carwash_call_phone'));
-  aiAssistant();
+  $('#q-electric').onclick=()=>phoneSheet('Elektr dastavka','Elektr dastavka chaqirish uchun qo\'ng\'iroq qiling','electric_delivery_phone');
+  $('#q-carwash').onclick=()=>phoneSheet('Moyka chaqirish','Moyka chaqirish uchun qo\'ng\'iroq qiling','carwash_call_phone');
+  drawProfHome();
+  aiAssistant();rvMountHome();
   // yaqin servislar
   const r=await api(`/api/masters?lat=${S.lat}&lng=${S.lng}`);
   const list=[...(r.ok?r.d:[])].sort((a,b)=>((a.distance??1e9)-(b.distance??1e9))||((b.rating||0)-(a.rating||0))).slice(0,5);
@@ -331,10 +381,9 @@ function svcRow(s){const thumb=(s.logo_url&&String(s.logo_url).startsWith('data:
    ===================================================================== */
 function aiAssistant(){
   const el=$('#aiCard');if(!el)return;
-  el.innerHTML=`<h2 class="sec">AI yordamchi</h2>
-   <div class="ai-bot"><div class="rob"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="9.5" cy="13" r="1" fill="currentColor"/><circle cx="14.5" cy="13" r="1" fill="currentColor"/><path d="M9.5 16.5h5"/></svg></div>
-   <div><b>AI yordamchi</b><p>Muammoningizni yozing, ovozli yoki rasm bilan ayting — biz eng yaqin yechimni topamiz.</p></div></div>
-   <button class="btn w" data-p="ai">${I('spark',17)} AI yordamchiga kirish</button>`;
+  el.classList.add('aihero');
+  el.innerHTML=`<div class="aih-top"><svg class="aibot" viewBox="0 0 80 84" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfdcf7"/></linearGradient></defs><line x1="40" y1="6" x2="40" y2="16" stroke="#dbe6ff" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="5" r="4" fill="#7fe3ff"/><rect x="6" y="34" width="8" height="16" rx="4" fill="#dbe6ff"/><rect x="66" y="34" width="8" height="16" rx="4" fill="#dbe6ff"/><rect x="12" y="15" width="56" height="46" rx="20" fill="url(#rbg)"/><rect x="19" y="23" width="42" height="30" rx="13" fill="#1a3a8f"/><ellipse cx="31" cy="37" rx="4.5" ry="6" fill="#7fe3ff"/><ellipse cx="49" cy="37" rx="4.5" ry="6" fill="#7fe3ff"/><path d="M34 46q6 5 12 0" stroke="#7fe3ff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M22 64h36q6 0 6 8v8H16v-8q0-8 6-8z" fill="url(#rbg)"/><circle cx="40" cy="72" r="3.5" fill="#2f6bff"/></svg><div><b>AI yordamchi</b><p>Muammoingizni yozing, biz eng yaxshi yechimni topamiz.</p></div></div>
+   <button class="aih-btn" data-p="ai">${I('spark',17)}<span>AI yordamchiga kirish</span>${I('chev',16)}</button>`;
 }
 
 /* =====================================================================
@@ -468,6 +517,113 @@ function masterRow(m,i){return `<div class="svcrow" data-master="${i}">
    <small style="color:var(--p);font-weight:600">${esc(m.profession||'')}${m.experience_years?' · '+m.experience_years+' yil tajriba':''}</small><br>
    <small style="color:var(--t2)">${esc(m.service_name||'')}${m.distance!=null?' · '+m.distance+' km':''}</small></div>
   <div style="text-align:right"><small>${stars(m.rating||0,11)}<br><b style="font-size:12px">${m.review_count?m.rating:'—'}</b>${m.review_count?` <span style="color:var(--t3)">(${m.review_count})</span>`:''}</small></div></div>`}
+
+/* =====================================================================
+   USTA KATEGORIYASI — admin kiritgan kasblar (rasm bilan), reyting bo'yicha
+   ===================================================================== */
+const PIMG={};   // kasb rasmlari keshi: id -> data-URL
+async function loadProfs(force){if(force||!S.profs){const r=await api('/api/professions');S.profs=r.ok?(r.d||[]):[]}return S.profs}
+/* reyting yuqori kasb birinchi; ustasi yo'q kasblar oxirida */
+const profRank=(a,b)=>((b.masters_count>0)-(a.masters_count>0))||((b.rating||0)-(a.rating||0))||((b.masters_count||0)-(a.masters_count||0))||String(a.name).localeCompare(String(b.name));
+const profCard=p=>`<div class="pcard" data-prof="${p.id}"><div class="ic pi" ${p.has_image?`data-pimg="${p.id}"`:''}>${I('wrench',26)}</div><b>${esc(p.name)}</b><small>${p.masters_count||0} usta${p.rating>0?` · <span class="pst">★</span> ${(+p.rating).toFixed(1)}`:''}</small></div>`;
+/* rasmlar ro'yxatni to'xtatmaydi: har biri alohida (lazy) yuklanadi */
+async function paintProfImgs(){
+  const ids=[...new Set($$('[data-pimg]').map(e=>e.dataset.pimg))];
+  await Promise.all(ids.map(async id=>{
+    if(!(id in PIMG)){const r=await api(`/api/professions/${id}/image`);PIMG[id]=(r.ok&&r.d&&r.d.image_url)||''}
+    if(!PIMG[id])return;
+    $$(`[data-pimg="${id}"]`).forEach(el=>{el.style.backgroundImage=`url(${PIMG[id]})`;el.innerHTML='';el.classList.add('img')});
+  }));
+}
+function bindProfCards(){$$('[data-prof]').forEach(el=>el.onclick=()=>{const p=(S.profs||[]).find(x=>x.id===+el.dataset.prof);if(p)professionMastersPage(p)})}
+function drawProfHome(){
+  const box=$('#profRow');if(!box)return;
+  const top=[...(S.profs||[])].sort(profRank).slice(0,5);
+  if(!top.length){$('#profCard').style.display='none';return}
+  box.innerHTML=top.map(profCard).join('');
+  $('#profAll').onclick=()=>go('profs');
+  bindProfCards();paintProfImgs();
+}
+/* "Barchasi": barcha kasblar (bosh sahifadagi 5 tadan tashqari ham) */
+async function professionsPage(){
+  await loadProfs(true);
+  const all=[...(S.profs||[])].sort(profRank);
+  $('#view').innerHTML=`<div class="col full"><div class="pagehead"><button class="backbtn" data-p="home">${I('back',18)}</button><h1>Usta kategoriyasi</h1></div>
+   <div class="card">${all.length?`<div class="profgrid">${all.map(profCard).join('')}</div>`:'<div class="empty">Hozircha kasblar mavjud emas</div>'}</div></div>`;
+  bindProfCards();paintProfImgs();
+}
+/* Saralash: yaqinlik / reyting / ikkalasi birgalikda (o'rinlar yig'indisi bo'yicha) */
+function sortMasters(list,byDist,byRate){
+  const D=(x,y)=>(x.distance??1e9)-(y.distance??1e9);
+  const R=(x,y)=>((y.rating||0)-(x.rating||0))||((y.review_count||0)-(x.review_count||0));
+  const a=[...list];
+  if(byDist&&byRate){
+    const rd=new Map([...a].sort(D).map((m,i)=>[m,i])),rr=new Map([...a].sort(R).map((m,i)=>[m,i]));
+    return a.sort((x,y)=>((rd.get(x)+rr.get(x))-(rd.get(y)+rr.get(y)))||D(x,y)||R(x,y));
+  }
+  return a.sort(byRate?(x,y)=>R(x,y)||D(x,y):(x,y)=>D(x,y)||R(x,y));
+}
+/* Kasb tanlandi: shu kasbdagi ustalar ro'yxati */
+async function professionMastersPage(prof){
+  killMaps();stopChat();
+  $('#view').innerHTML=`<div class="col full"><div class="pagehead"><button class="backbtn" id="bk">${I('back',18)}</button><h1>${esc(prof.name)}</h1></div><div class="card"><div class="empty">Yuklanmoqda...</div></div></div>`;
+  $('#bk').onclick=()=>go('home');
+  await getLocation();
+  const r=await api(`/api/masters?lat=${S.lat}&lng=${S.lng}&profession_id=${prof.id}`);
+  const list=r.ok?(r.d||[]):[];
+  let byDist=true,byRate=false,vis=[];
+  $('#view').innerHTML=`<div class="col full"><div class="pagehead"><button class="backbtn" id="bk">${I('back',18)}</button><h1>${esc(prof.name)}</h1></div>
+   <div class="card">
+    <div class="sortbar"><small>Saralash:</small><div class="chips" id="sortChips"><span class="chip ci on" data-s="d">${I('pin',13)} Yaqinligi</span><span class="chip ci" data-s="r">${I('star',13)} Reytingi</span></div></div>
+    <p class="sorthint" id="sortHint"></p>
+    <div id="mList"></div></div></div>`;
+  $('#bk').onclick=()=>go('home');
+  const hint=()=>$('#sortHint').textContent=byDist&&byRate?'Yaqinlik va reyting birgalikda hisobga olinadi':byRate?'Reytingi eng yuqori usta birinchi':'Sizga eng yaqin usta birinchi';
+  const draw=()=>{
+    vis=sortMasters(list,byDist,byRate);hint();
+    $('#mList').innerHTML=vis.length?vis.map((m,i)=>masterRow(m,i)).join(''):'<div class="empty">Bu kasbda hozircha ustalar mavjud emas</div>';
+    $$('#mList [data-master]').forEach(el=>el.onclick=()=>masterServicesPage(vis[+el.dataset.master],prof));
+  };
+  /* ikkalasini ham tanlash mumkin; kamida bittasi doim yoniq turadi */
+  $$('#sortChips .chip').forEach(c=>c.onclick=()=>{
+    const k=c.dataset.s;
+    if(k==='d'){if(byDist&&!byRate)return;byDist=!byDist}else{if(byRate&&!byDist)return;byRate=!byRate}
+    c.classList.toggle('on',k==='d'?byDist:byRate);draw()});
+  draw();
+}
+/* Usta tanlandi: aynan shu ustadagi xizmatlar -> tanlab buyurtma berish */
+async function masterServicesPage(m,prof){
+  if(!isOpenNow(m))return closedWarn(m.service_name);
+  killMaps();
+  $('#view').innerHTML='<div class="empty full">Yuklanmoqda...</div>';
+  const r=await api(`/api/masters/${m.master_id}/services?service_id=${m.service_id}`);
+  const list=r.ok?(r.d||[]):[];
+  const sel=new Set();
+  $('#view').innerHTML=`<div class="col full" style="max-width:640px;margin:0 auto">
+   <div class="pagehead"><button class="backbtn" id="bk">${I('back',18)}</button><h1 style="font-size:18px">${esc(m.name)}</h1></div>
+   <div class="card">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px"><div class="ic c2" style="width:54px;height:54px;margin:0;flex:none">${I('user',24)}</div>
+     <div style="min-width:0"><b style="font-size:15px">${esc(m.name)}</b><br><small style="color:var(--p);font-weight:600">${esc(m.profession||prof.name)}${m.experience_years?' · '+m.experience_years+' yil tajriba':''}</small><br>
+     <small style="color:var(--t2)">${esc(m.service_name||'')}${m.distance!=null?' · '+m.distance+' km':''}</small></div></div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px">${stars(m.rating||0,14)} <b>${m.review_count?m.rating:'—'}</b>${m.review_count?`<span style="color:var(--t2)">(${m.review_count} ta baho)</span>`:''}</div>
+   </div>
+   <div class="card"><h2 class="sec">Ustaning xizmatlari</h2><div id="msList"></div>
+    <div id="msTotal"></div>
+    <button class="btn w" id="msGo" style="margin-top:14px">Buyurtma berish</button></div></div>`;
+  $('#bk').onclick=()=>professionMastersPage(prof);
+  const draw=()=>{
+    $('#msList').innerHTML=list.length?list.map(c=>{const on=sel.has(c.category);
+      return `<div class="svcrow ${on?'sel':''}" data-ms="${esc(c.category)}"><span class="cb">${on?I('check',13):''}</span><span class="nm">${esc(c.category)}</span><span class="pr">${c.price?money(c.price):''}</span></div>`}).join(''):'<div class="empty">Bu ustada hozircha xizmatlar yo\'q</div>';
+    const sum=list.filter(c=>sel.has(c.category)).reduce((t,c)=>t+(+c.price||0),0);
+    $('#msTotal').innerHTML=sum>0?`<div class="row"><span>Jami</span><b>${money(sum)}</b></div>`:'';
+    $$('#msList [data-ms]').forEach(el=>el.onclick=()=>{const n=el.dataset.ms;sel.has(n)?sel.delete(n):sel.add(n);draw()});
+  };
+  draw();
+  $('#msGo').onclick=()=>{
+    if(!sel.size)return toast('Iltimos, avval xizmat turini tanlang');
+    bookingPage({serviceName:m.service_name,serviceId:m.service_id,category:[...sel].join(', '),masterId:m.master_id,masterName:m.name});
+  };
+}
 
 /* =====================================================================
    USTALAR — ilovadagi PopularServicesScreen / CategoryMastersScreen
@@ -663,7 +819,7 @@ function reviewModal(o){let rating=5;
   const paint=()=>$$('#rvStars span').forEach(sp=>sp.style.opacity=+sp.dataset.r<=rating?1:.3);
   $$('#rvStars span').forEach(sp=>sp.onclick=()=>{rating=+sp.dataset.r;paint()});paint();
   $('#rvSend').onclick=async()=>{const r=await api('/api/reviews?user_id='+S.uid,{m:'POST',b:{service_id:o.service.id,order_id:o.id,rating,comment:$('#rvTxt').value.trim()||undefined}});
-    if(!r.ok)return toast(r.msg||'Xatolik');closeModal();toast('Rahmat! Bahongiz qabul qilindi.')};
+    if(!r.ok)return toast(r.msg||'Xatolik');closeModal();toast('Rahmat! Bahongiz qabul qilindi.');window.rvReload&&rvReload()};
 }
 async function chatPage(orderId,name){
   if(!need())return;
@@ -797,7 +953,7 @@ async function profilePage(){
    AI YORDAMCHI — alohida bo'lim (matn, ovozli xabar, rasm)
    Claude kaliti: AI.key ga yoziladi (frontendda ishlaydi); bo'sh bo'lsa backend orqali
    ===================================================================== */
-P.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
+P.help='<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6M12 17h.01"/>';P.chat2='<path d="M4 5h16v11H9l-5 4z"/>';P.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
 P.image='<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/>';
 P.stop='<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/>';
 P.trash='<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>';
@@ -831,11 +987,11 @@ function aiBuildMessages(){
     c.push({type:'text',text:m.text||(m.img?'Rasmdagi muammoni tahlil qiling.':'')});
     return{role:'user',content:c}});
 }
-async function askAI(){
-  const messages=aiBuildMessages();
+async function askAI(msgs,sys){
+  const messages=msgs||aiBuildMessages();
   let r;
   if(AI.key){   // to'g'ridan-to'g'ri Claude API (frontenddan)
-    try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI.model,max_tokens:1000,system:AI_SYS,messages})})}
+    try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI.model,max_tokens:1000,system:sys||AI_SYS,messages})})}
     catch(e){throw new Error("Internet bilan aloqa yo'q")}
     const d=await r.json().catch(()=>null);
     if(!r.ok){
@@ -848,7 +1004,7 @@ async function askAI(){
     return ((d.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim())||'Javob olinmadi.';
   }
   // zaxira: backend orqali
-  try{r=await fetch(AI.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})})}
+  try{r=await fetch(AI.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:sys?messages.map((m,i)=>i?m:{role:m.role,content:sys+'\n\n'+m.content}):messages})})}
   catch(e){throw new Error("Server bilan aloqa yo'q")}
   const d=await r.json().catch(()=>null);
   if(r.status===503)throw new Error('NOKEY');
@@ -862,6 +1018,7 @@ function aiResize(file){return new Promise((res,rej)=>{const fr=new FileReader()
   fr.readAsDataURL(file)})}
 function aiStopRec(){if(AI_REC){try{AI_REC.stop()}catch(e){}AI_REC=null}}
 function aiPage(){
+  const pend=window._aiPend;window._aiPend=null;
   stopChat();AI_IMG=null;aiStopRec();
   const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
   $('#view').innerHTML=`<div class="col full" style="max-width:760px;margin:0 auto">
@@ -918,10 +1075,168 @@ function aiPage(){
     try{rec.start()}catch(e){AI_REC=null}
   };
   draw();
+  if(pend)send(pend);
 }
 
 /* ---------- ishga tushirish ---------- */
 $('#city').innerHTML=I('pin',17)+' Toshkent shahri';$('#sIc').innerHTML=I('search',17);$('#bIc').innerHTML=I('bell',20);$('#burger').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
-$('#sidefoot').innerHTML=`<b>${I('phone',14)} +998 77 090 73 94</b>Qo'ng'iroq bepul, 24/7`;
+(()=>{const OP='+998 77 090 73 94';
+  const side=$('#side');if(side&&!$('#sidePrem')){const d=document.createElement('div');d.id='sidePrem';d.className='prem';
+   d.innerHTML=`<span class="prem-ic">${I('crown',20)}</span><b>Premium obuna</b><p>Ko'proq imtiyozlar, tezroq xizmat, maxsus takliflar!</p><button type="button" id="premSub">Obuna bo'lish</button>`;
+   side.insertBefore(d,$('#sidefoot'));
+   $('#premSub').onclick=()=>{sheet(`<div style="text-align:center;padding:4px 0 6px"><div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#2f6bff,#5b9bff);display:grid;place-items:center;color:#fff;margin:0 auto 12px">${I('crown',30)}</div><h3 style="margin:0 0 8px">Premium obuna</h3><p style="font-size:13px;color:var(--t2);line-height:1.55;margin:0 0 16px">Bu xizmat vaqtincha ishlamayapti. To'liq ma'lumot olish uchun operator bilan bog'laning.</p><div class="row" style="justify-content:center;gap:8px"><span>Operator</span><b>${OP}</b></div><br><a class="btn w" href="tel:${OP.replace(/\s/g,'')}">${I('phone',16)} Operatorga qo'ng'iroq qilish</a></div>`);document.body.classList.remove('menu')}}})();
+(()=>{if($('#promo'))return;const d=document.createElement('div');d.id='promo';d.className='promo';
+  d.innerHTML=`<div class="promo-in" id="promoIn"><img src="banner2.png" alt="Premium xizmat" onerror="this.parentElement.classList.add('nofile')"><span class="promo-fb">${I('crown',16)} Premium xizmat</span><button type="button" class="promo-btn" id="promoBtn">Batafsil ${I('arrow',16)}</button></div>`;
+  document.body.appendChild(d);
+  // banner balandligini o'lchab, sahifa pastiga joy qoldirish
+  const setH=()=>{const h=$('#promoIn').offsetHeight;if(h)document.documentElement.style.setProperty('--promoH',h+'px')};
+  $('#promoIn img').addEventListener('load',setH);addEventListener('resize',setH);
+  // Banner faqat bosh sahifada ko'rinadi: #view ichida bosh sahifa (#w-near) bo'lsa — ko'rsatiladi, aks holda yashiriladi
+  const sync=()=>{document.body.classList.toggle('onhome',!!$('#w-near'));setH()};
+  new MutationObserver(sync).observe($('#view'),{childList:true});sync();
+  $('#promoBtn').onclick=()=>{stopChat();killMaps();closeSheet();document.body.classList.remove('menu');S.page='premium';drawNav();scrollTo(0,0);premiumPage()};
+})();
+$('#sidefoot').innerHTML=`<div class="sup"><span class="sup-ic">${I('headset',24)}</span><div><small>Qo'llab-quvvatlash</small><b>+998 77 090 73 94</b><span>24/7</span></div></div>`;
 getLocation();drawNav();unread();
 if(S.token)go('home');else loginScreen();
+/* =====================================================================
+   KO'P BERILADIGAN SAVOLLAR + AI javob
+   ===================================================================== */
+const FAQ=[
+ {i:'home',t:"Saytdan foydalanish",q:[
+  ["Gofix nima va u qanday ishlaydi?","Gofix — online avtoservis. Siz kerakli xizmatni tanlaysiz, yaqin atrofdagi servis yoki ustani xaritada yoki ro'yxatda ko'rasiz, buyurtma berasiz va holatini (qabul qilindi, yo'lda, yetib keldi, yakunlandi) sayt ichida kuzatib borasiz."],
+  ["Buyurtma berish uchun ro'yxatdan o'tish kerakmi?","Xizmatlar va servislarni ko'rish uchun kerak emas. Buyurtma berish, mashinalaringizni saqlash, xabarlar va baholash uchun telefon raqamingiz orqali kirish (SMS kod bilan) talab qilinadi."],
+  ["Kerakli xizmatni qanday topaman?","Chap menyudagi «Xizmatlar» bo'limidan Sedan yoki Krossover uchun xizmat turi va narxlarni ko'ring, yoki yuqoridagi qidiruv maydoniga xizmat yoki usta nomini yozing."]]},
+ {i:'file',t:"Buyurtmalar",q:[
+  ["Buyurtmam holatini qayerdan ko'raman?","«Buyurtmalarim» bo'limida har bir buyurtma holati ko'rsatiladi. Buyurtma ichida usta bilan yozishish (chat) ham mumkin. Holat o'zgarsa «Xabarlar» bo'limiga bildirishnoma keladi."],
+  ["Buyurtmani bekor qilsam bo'ladimi?","Buyurtma ochilgan sahifada bekor qilish imkoniyati bor bo'lsa, shu yerdan bekor qilasiz. Agar usta allaqachon yo'lga chiqqan bo'lsa, avval chat orqali kelishing yoki operatorga qo'ng'iroq qiling."],
+  ["Narxlar qanday aniqlanadi?","Narx xizmat turiga va mashina turiga (Sedan yoki Krossover) bog'liq. Aniq narxlar «Xizmatlar» bo'limida ko'rsatilgan; qo'shimcha kelishuvlar usta bilan chatda hal qilinadi."]]},
+ {i:'truck',t:"Maxsus xizmatlar",q:[
+  ["Evakuator yoki benzin yetkazishni qanday chaqiraman?","Bosh sahifadagi «Tezkor harakatlar» bo'limidan «Evakuator chaqirish» yoki «Benzin yetkazish» ni bosing, yaqin atrofdagi ijrochilar ro'yxatidan tanlang."],
+  ["Moyka va zapravka manzillarini qayerdan topaman?","Bosh sahifadagi «Qo'shimcha xizmatlar» bo'limida «Moyka manzillari» va «Zapravka manzillari» bor — ular xaritada va ro'yxatda ko'rsatiladi."]]},
+ {i:'crown',t:"Premium va baholash",q:[
+  ["Premium servis nima?","Premium servis — VIP xizmatlar va qo'shimcha imtiyozlar bo'limi. Batafsil ma'lumot va ulanish uchun «Premium servis» sahifasini oching yoki operator bilan bog'laning: +998 77 090 73 94."],
+  ["Xizmatni qanday baholayman?","Buyurtmangiz «Yakunlandi» holatiga o'tgach, buyurtma sahifasida yoki «Mijozlar fikrlari» blokidagi «Fikr bildirish» tugmasi orqali 1 dan 5 gacha baho qo'yib, izoh qoldirasiz."]]}
+];
+const FAQ_SYS=`Siz Gofix — online avtoservis veb-saytining yordamchisisiz. Foydalanuvchining sayt haqidagi savollariga qisqa, aniq va do'stona javob bering.
+Saytda bor bo'limlar: Bosh sahifa, Xizmatlar (Sedan/Krossover narxlari), Ustalar va servislar (xarita/ro'yxat, reyting), Buyurtmalarim (holat, usta bilan chat, yakunlangach baholash), Mening mashinalarim, Xabarlar, Buyurtmalar tarixi, Profil sozlamalari, Premium servis, AI yordamchi (mashina muammosini matn/ovoz/rasm bilan tahlil qiladi). Tezkor harakatlar: evakuator chaqirish, benzin yetkazish, elektr dastavka va moyka chaqirish (telefon orqali). Moyka va zapravka manzillari bor. Kirish telefon raqam va SMS kod orqali.
+Aniq narx, to'lov, bekor qilish shartlari yoki shikoyat kabi siz bilmagan narsalarni o'ylab topmang — operatorga murojaat qilishni ayting: +998 77 090 73 94 (24/7). Foydalanuvchi qaysi tilda yozsa (o'zbek lotin yoki rus), shu tilda javob bering. Javob 100 so'zdan oshmasin. Mashina nosozligi diagnostikasi so'ralsa, qisqa umumiy yo'l-yo'riq bering va batafsil tahlil uchun «AI yordamchi» bo'limini tavsiya qiling. Mavzudan tashqari savollarga javob bermang.`;
+const FAQH=[];let FAQ_BUSY=false;
+function faqPage(){
+  stopChat();
+  const groups=FAQ.map(g=>`<section class="card faqg"><h2 class="sec"><span style="display:flex;align-items:center;gap:8px"><span class="faqgi">${I(g.i,17)}</span>${g.t}</span></h2>${g.q.map(x=>`<div class="fq" data-t="${esc((x[0]+' '+x[1]).toLowerCase())}"><button type="button" class="fq-q"><span>${esc(x[0])}</span>${I('chev',18)}</button><div class="fq-a"><div><p>${esc(x[1])}</p></div></div></div>`).join('')}</section>`).join('');
+  $('#view').innerHTML=`<div class="col full" style="max-width:820px;margin:0 auto">
+   <div class="pagehead"><button class="backbtn" data-p="home">${I('back',18)}</button><h1>Ko'p beriladigan savollar</h1></div>
+   <label class="search" style="max-width:none;margin:0">${I('search',16)}<input id="fqS" placeholder="Savollar ichidan qidirish..."></label>
+   <div id="fqList" class="col">${groups}<div class="empty" id="fqNone" hidden>Hech narsa topilmadi — pastda savolingizni yozing, AI javob beradi.</div></div>
+   <div class="card faqask" id="faqAsk">
+    <div class="aih-top"><span class="faqbot">${I('spark',26)}</span><div><b>Savolingiz qoldimi?</b><p>Yozing — AI yordamchi javob beradi</p></div></div>
+    <div class="aih-in"><input id="fqIn" placeholder="Savolingizni yozing..." maxlength="400"><button class="aih-send" id="fqGo" aria-label="Yuborish">${I('send',17)}</button></div>
+    <div class="faqchips">${["Buyurtmani qanday beraman?","Qanday baholayman?","Operator bilan qanday bog'lanaman?"].map(t=>`<span class="chip" data-q="${esc(t)}">${esc(t)}</span>`).join('')}</div>
+    <div class="faqlog" id="fqLog" hidden></div>
+   </div></div>`;
+  $$('.fq-q').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+  $('#fqS').oninput=e=>{const q=e.target.value.trim().toLowerCase();let n=0;
+    $$('.fq').forEach(f=>{const ok=!q||f.dataset.t.includes(q);f.hidden=!ok;if(ok)n++;if(q&&ok)f.classList.add('open')});
+    $$('.faqg').forEach(g=>g.hidden=!g.querySelector('.fq:not([hidden])'));$('#fqNone').hidden=n>0};
+  const log=$('#fqLog'),inp=$('#fqIn');
+  const draw=()=>{log.hidden=!FAQH.length;log.innerHTML=FAQH.map(aiMsgHTML).join('')+(FAQ_BUSY?'<div class="am typing"><i></i><i></i><i></i></div>':'');log.scrollTop=log.scrollHeight};
+  async function send(text){
+    const t=(text??inp.value).trim();if(!t||FAQ_BUSY)return;
+    FAQH.push({role:'user',text:t});inp.value='';FAQ_BUSY=true;draw();
+    log.scrollIntoView({behavior:'smooth',block:'nearest'});
+    try{const m=FAQH.filter(x=>!x.err).slice(-10).map(x=>({role:x.role==='bot'?'assistant':'user',content:x.text}));
+      FAQH.push({role:'bot',text:await askAI(m,FAQ_SYS)})}
+    catch(e){FAQH.push({role:'bot',err:true,text:e.message==='NOKEY'?`AI hozircha ulanmagan. Operatorga qo'ng'iroq qiling: ${AI.phone}`:`Javob olib bo'lmadi: ${e.message}`})}
+    FAQ_BUSY=false;if($('#fqLog')){draw();log.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  }
+  $('#fqGo').onclick=()=>send();inp.onkeydown=e=>{if(e.key==='Enter')send()};
+  $$('.faqchips [data-q]').forEach(c=>c.onclick=()=>send(c.dataset.q));
+  draw();
+}
+
+/* =====================================================================
+   MIJOZLAR FIKRLARI — har 3 soniyada almashadi (yon menyu + mobil bosh sahifa)
+   ===================================================================== */
+const RV={list:[],i:0,hold:false,t:null};
+async function rvLoad(){
+  let out=[];const r=await api('/api/reviews?limit=20');
+  if(r.ok&&Array.isArray(r.d))out=r.d;
+  if(!out.length){   // zaxira: servislar ichidagi fikrlarni yig'ish
+    const s=await api(`/api/services?lat=${S.lat}&lng=${S.lng}&radius=50`);
+    const L=(s.ok&&Array.isArray(s.d)?s.d:[]).filter(x=>x.review_count>0).slice(0,8);
+    const D=await Promise.all(L.map(x=>api('/api/services/'+x.id)));
+    D.forEach((d,k)=>{if(d.ok)(d.d.reviews||[]).forEach(v=>out.push({...v,service_name:L[k].name}))});
+  }
+  out=out.filter(v=>v&&v.rating&&(v.comment||'').trim()).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,12);
+  RV.list=out;RV.i=0;rvRender();
+}
+function rvBoxHTML(){return `<div class="rvhead"><b>${I('star',16)} Mijozlar fikrlari</b><span class="rvavg"></span></div><div class="rvstage"></div><div class="rvdots"></div><button type="button" class="rvadd">${I('star',15)} Fikr bildirish</button>`}
+function rvRender(){
+  const L=RV.list,avg=L.length?(L.reduce((a,v)=>a+(+v.rating||0),0)/L.length).toFixed(1):'';
+  $$('.rvbox').forEach(b=>{
+    b.querySelector('.rvavg').textContent=L.length?`${avg} · ${L.length} ta fikr`:'';
+    b.querySelector('.rvstage').innerHTML=L.length?L.map((v,k)=>`<div class="rvslide ${k===RV.i?'on':''}">${stars(v.rating,14)}<p>${esc(v.comment)}</p><div class="rvwho"><span class="ava">${esc((v.user_name||'M')[0].toUpperCase())}</span><span><b>${esc(v.user_name||'Mijoz')}</b>${v.service_name?`<small>${esc(v.service_name)}</small>`:''}</span></div></div>`).join(''):`<div class="rvslide on"><p style="margin:4px 0 10px">Hozircha fikrlar yo'q. Xizmatdan foydalansangiz, birinchi bo'lib fikr bildiring!</p></div>`;
+    b.querySelector('.rvdots').innerHTML=L.length>1?L.map((_,k)=>`<i data-k="${k}" class="${k===RV.i?'on':''}"></i>`).join(''):'';
+    b.querySelector('.rvadd').onclick=rvAdd;
+    b.querySelectorAll('.rvdots i').forEach(d=>d.onclick=()=>{RV.i=+d.dataset.k;rvPaint()});
+    b.onmouseenter=b.ontouchstart=()=>RV.hold=true;b.onmouseleave=b.ontouchend=()=>RV.hold=false;
+  });
+}
+function rvPaint(){$$('.rvbox').forEach(b=>{b.querySelectorAll('.rvslide').forEach((s,k)=>s.classList.toggle('on',k===RV.i));b.querySelectorAll('.rvdots i').forEach((d,k)=>d.classList.toggle('on',k===RV.i))})}
+function rvMountHome(){const v=$('#view');if(!v||$('#rvHome'))return;const d=document.createElement('section');d.id='rvHome';d.className='card rvbox rvhome full';d.innerHTML=rvBoxHTML();v.appendChild(d);rvRender()}
+async function rvAdd(){
+  if(!need())return;
+  const r=await api('/api/orders?user_id='+S.uid);
+  const done=(r.ok?r.d:[]).filter(o=>o.status==='completed');
+  const open=async id=>{const x=await api('/api/orders/'+id);if(!x.ok)return toast('Buyurtma topilmadi');closeSheet();rvModal(x.d)};
+  if(done.length===1)return open(done[0].id);
+  if(!done.length)return sheet(`<div style="text-align:center;padding:4px 0 6px"><h3 style="margin-bottom:8px">Fikr bildirish</h3><p style="font-size:13px;color:var(--t2);line-height:1.55;margin-bottom:16px">Baho qo'yish va fikr qoldirish uchun avval buyurtma berib, u yakunlanishi kerak. Xizmatdan so'ng shu yerda baholashingiz mumkin.</p><button class="btn w" data-p="types">Xizmat tanlash</button></div>`);
+  sheet(`<h3 style="margin-bottom:12px">Qaysi buyurtmani baholaysiz?</h3>${done.map(o=>`<div class="svcrow" data-rvo="${o.id}"><div class="ic c2" style="width:40px;height:40px;margin:0">${I('file',18)}</div><span class="nm">#${o.id} ${esc(o.service_name||(o.service&&o.service.name)||'Buyurtma')}</span><span style="color:var(--t3)">${I('chev',18)}</span></div>`).join('')}`);
+  $$('#sheet [data-rvo]').forEach(el=>el.onclick=()=>open(el.dataset.rvo));
+}
+window.rvReload=()=>rvLoad();
+/* ---- "Mijozlar fikrlari" ustiga bosilganda — barcha fikrlar ---- */
+async function rvAll(){
+  sheet(`<h3 style="margin-bottom:12px">Mijozlar fikrlari</h3><p style="font-size:13px;color:var(--t2)">Yuklanmoqda...</p>`);
+  let out=[];const r=await api('/api/reviews?limit=500');
+  if(r.ok&&Array.isArray(r.d))out=r.d;
+  if(!out.length)out=RV.list.slice();
+  out=out.filter(v=>v&&v.rating&&(v.comment||'').trim()).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  const avg=out.length?(out.reduce((a,v)=>a+(+v.rating||0),0)/out.length).toFixed(1):'';
+  const dt=v=>{const d=v.created_at?new Date(v.created_at):null;return d&&!isNaN(d)?d.toLocaleDateString('uz-UZ'):''};
+  sheet(`<h3 style="margin-bottom:4px">Mijozlar fikrlari</h3>
+   <p style="font-size:12px;color:var(--t2);margin-bottom:10px">${out.length?`${avg} · ${out.length} ta fikr`:''}</p>
+   ${out.length?out.map(v=>`<div class="rvitem" style="border-bottom:1px solid var(--b);padding:12px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:13px">${esc(v.user_name||'Mijoz')}</b>${stars(v.rating,13)}</div>${v.service_name?`<small style="color:var(--t3)">${esc(v.service_name)}</small>`:''}<p style="font-size:12.5px;color:var(--t2);margin-top:5px;line-height:1.55">${esc(v.comment)}</p>${dt(v)?`<small style="color:var(--t3)">${dt(v)}</small>`:''}</div>`).join(''):`<p style="font-size:13px;color:var(--t2)">Hozircha fikrlar yo'q.</p>`}
+   <button type="button" class="btn w" id="rvAllAdd" style="margin-top:14px">${I('star',15)} Fikr bildirish</button>`);
+  const b=$('#rvAllAdd');if(b)b.onclick=()=>{closeSheet();rvAdd()};
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.rvbox');
+  if(!b||e.target.closest('.rvadd')||e.target.closest('.rvdots'))return;
+  rvAll();
+});
+
+(()=>{const side=$('#side');if(side&&!$('#sideRv')){const d=document.createElement('div');d.id='sideRv';d.className='rvbox rvside';d.innerHTML=rvBoxHTML();side.insertBefore(d,$('#sidePrem')||$('#sidefoot'));}
+  RV.t=setInterval(()=>{if(RV.hold||document.hidden||RV.list.length<2)return;RV.i=(RV.i+1)%RV.list.length;rvPaint()},3000);
+  rvRender();rvLoad()})();
+
+/* ---- "Fikr bildirish" oynasi (Mijozlar fikrlari bloki uchun) ---- */
+function rvModal(o){
+  let rating=5;const LB=['','Yomon','Qoniqarsiz','Yaxshi','Juda yaxshi',"A'lo"];
+  modal(`<h3 style="margin-bottom:4px">Fikr bildirish</h3>
+   <p style="font-size:12px;color:var(--t2);margin-bottom:6px">${esc((o.service&&o.service.name)||'Servis')} · buyurtma #${o.id}</p>
+   <div class="rvstars" id="rvStars">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" aria-label="${i} yulduz">${I('star',34)}</button>`).join('')}</div>
+   <div class="rvlbl" id="rvLbl"></div>
+   <div class="field"><label>Fikringiz</label><textarea id="rvTxt" rows="4" maxlength="500" placeholder="Xizmat sizga qanday yoqdi? Fikringizni yozing..."></textarea></div>
+   <div style="display:flex;gap:10px"><button type="button" class="btn o" id="rvCancel" style="flex:1">Bekor qilish</button><button type="button" class="btn" id="rvSend" style="flex:1.4">Yuborish</button></div>`);
+  const paint=()=>{$$('#rvStars button').forEach(b=>b.classList.toggle('on',+b.dataset.r<=rating));$('#rvLbl').textContent=LB[rating]};
+  $$('#rvStars button').forEach(b=>b.onclick=()=>{rating=+b.dataset.r;paint()});paint();
+  $('#rvCancel').onclick=closeModal;
+  $('#rvSend').onclick=async()=>{
+    const btn=$('#rvSend');btn.disabled=true;
+    const r=await api('/api/reviews?user_id='+S.uid,{m:'POST',b:{service_id:o.service.id,order_id:o.id,rating,comment:$('#rvTxt').value.trim()||undefined}});
+    if(!r.ok){btn.disabled=false;return toast(r.msg||'Xatolik')}
+    closeModal();toast('Rahmat! Fikringiz qabul qilindi.');rvReload();
+  };
+}
