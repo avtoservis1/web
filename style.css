@@ -43,7 +43,7 @@ h2.sec a{font-size:11px;color:var(--p);cursor:pointer;font-weight:600;display:fl
 .grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .feat{border-radius:18px;padding:16px;min-height:118px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:.2s;border:1px solid rgba(232,236,246,.7);position:relative;overflow:hidden}
 .feat:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(30,60,140,.13)}
-.feat b{font-size:13.5px;font-weight:700;line-height:1.3}.feat small{font-size:11px;color:var(--t2);line-height:1.35}
+.feat b{font-size:13.5px;font-weight:700;line-height:1.3;padding-right:34px;overflow-wrap:anywhere}.feat small{font-size:11px;color:var(--t2);line-height:1.35}
 .feat .go{position:absolute;right:12px;bottom:12px;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(20,40,100,.15)}
 .f1{background:linear-gradient(135deg,#dcecff,#f4f8ff)}.f1 .go,.f1 .fi{color:#2f6bff}
 .f2{background:linear-gradient(135deg,#d9f5e9,#f2fbf7)}.f2 .go,.f2 .fi{color:#16a34a}
