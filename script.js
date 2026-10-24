@@ -229,7 +229,7 @@ function forgotScreen(step=0,ph=''){
 /* =====================================================================
    YORDAMCHI: kategoriyalar, narxlar, mashina tekshiruvi
    ===================================================================== */
-async function loadCats(){if(!S.cats.length){const r=await api('/api/categories');if(r.ok)S.cats=r.d||[]}
+async function loadCats(){if(!S.cats.length){const r=await api('/api/categories');if(r.ok)S.cats=(r.d||[]).map(c=>c.id==='fuel'?Object.assign({},c,{name:'Benzin chaqirish'}):c)}
   // rasmlarni lazy yuklash (ilovadagi LazyCategoryIconImage kabi)
   S.cats.forEach(async c=>{if(c.has_image&&c.id&&!isNaN(+c.id)){const r=await api(`/api/service-types/${c.id}/image`);const el=document.getElementById('ci-'+c.id);if(r.ok&&r.d.image_url&&el){el.style.backgroundImage=`url(${r.d.image_url})`;el.innerHTML='';el.classList.add('img')}}})}
 async function loadPricing(){if(!S.pricing){const r=await api('/api/pricing');if(r.ok)S.pricing=r.d}}
@@ -309,18 +309,18 @@ document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('
 async function home(){
   HERO.i=0;
   await Promise.all([loadCats(),loadPricing(),getLocation(),loadProfs()]);
-  const extra=S.cats.filter(c=>c.id==='evacuator'||c.id==='fuel');
+  const extra=S.cats.filter(c=>c.id==='evacuator');
   extra.sort((a,b)=>a.id==='evacuator'?-1:1);
   const price=id=>{if(!S.pricing)return'';if(id==='evacuator')return money(S.pricing.evacuator_price);if(id==='fuel')return money(S.pricing.fuel_delivery_fee);return''};
   const iconFor=n=>({'local_shipping':'truck','local_gas_station':'fuel','build':'wrench','battery':'zap','tire':'tire','tech_support':'wrench','diagnostics':'search','oil_change':'fuel','electrician':'zap','engine':'settings','ac':'settings'})[n]||'wrench';
-  const extraRow=c=>`<div class="svcrow" data-extra="${c.id}"><div class="ic" id="ci-${esc(c.id)}" style="width:42px;height:42px;margin:0;flex:none">${c.image_url?'' :I(iconFor(c.icon),20)}</div><span class="nm">${esc(c.name)}</span><span class="pr">${price(c.id)}</span><span style="color:var(--t3)">${I('chev',18)}</span></div>`;
+  const extraRow=c=>`<div class="svcrow" data-extra="${c.id}"><div class="ic" id="ci-${esc(c.id)}" style="width:42px;height:42px;margin:0;flex:none">${c.image_url?'' :I(iconFor(c.icon),20)}</div><span class="nm">${esc(c.id==='fuel'?'Benzin chaqirish':c.name)}</span><span class="pr">${price(c.id)}</span><span style="color:var(--t3)">${I('chev',18)}</span></div>`;
   const plainRow=(icon,label,act)=>`<div class="svcrow" data-${act}="1"><div class="ic c2" style="width:42px;height:42px;margin:0;flex:none">${I(icon,20)}</div><span class="nm">${label}</span><span style="color:var(--t3)">${I('chev',18)}</span></div>`;
 
   $('#view').innerHTML=`<div class="col">
    <div class="hero2" id="heroSl">${HERO_FILES.map((f,k)=>`<div class="hs ${k===0?'on':''}"><span class="hb" style="background-image:url('${f}')"></span><img src="${f}" alt="GoFix ${k+1}" onerror="heroBad(this)"></div>`).join('')}<div class="hdots" id="heroDots">${HERO_FILES.map((_,k)=>`<i data-k="${k}" class="${k===0?'on':''}"></i>`).join('')}</div></div>
    <div class="grid4">
      <div class="feat f1" id="w-near"><span class="fi">${I('nav',24)}</span><b>Yaqin atrofdagi servislar</b><small>Atrofingizdagi servislarni xaritada toping</small><span class="go">${I('arrow',16)}</span></div>
-     <div class="feat f3" id="w-masters"><span class="fi">${I('users',24)}</span><b>Kategoriya bo'yicha</b><small>Ustalarni kasbi bo'yicha tanlang</small><span class="go">${I('arrow',16)}</span></div>
+     <div class="feat f3" id="w-masters"><span class="fi">${I('users',24)}</span><b>Ustalar kategoriya bo'yicha</b><small>Ustalarni kasbi bo'yicha tanlang</small><span class="go">${I('arrow',16)}</span></div>
      <div class="feat f4" id="w-prem"><span class="fi">${I('crown',24)}</span><b>Premium servis</b><small>VIP xizmatlar va imtiyozlar</small><span class="go">${I('arrow',16)}</span></div>
      <div class="feat f2" id="w-cars"><span class="fi">${I('car',24)}</span><b>Mashinalarim</b><small>Avtomobilingiz haqida ma'lumotlar</small><span class="go">${I('arrow',16)}</span></div>
    </div>
@@ -333,8 +333,8 @@ async function home(){
    <div class="premban" id="premBan"><img src="banner2.png" alt="Premium xizmat" onerror="this.parentElement.classList.add('nofile')"><span class="promo-fb">${I('crown',16)} Premium xizmat</span><button type="button" class="promo-btn" id="promoBtn">Batafsil ${I('arrow',16)}</button></div>
    <section class="card"><h2 class="sec">Qo'shimcha xizmatlar</h2>
      ${extra.map(extraRow).join('')}
-     ${plainRow('wash','Moyka manzillari','loc-carwash')}
-     ${plainRow('fuel','Zapravka manzillari','loc-gasstation')}
+     ${plainRow('wash','Avto yuvish manzillari','loc-carwash')}
+     ${plainRow('fuel','Yoqilg\'i quyish manzillari','loc-gasstation')}
    </section>
   </div>
   <div class="col">
@@ -343,9 +343,9 @@ async function home(){
    <div class="card"><h2 class="sec">Tezkor harakatlar</h2>
      <div class="act">
        <div id="q-evac"><span class="ai a">${I('truck',22)}</span>Evakuator chaqirish</div>
-       <div id="q-fuel"><span class="ai g">${I('fuel',22)}</span>Benzin yetkazish</div>
-       <div id="q-electric"><span class="ai v">${I('zap',22)}</span>Elektr dastavka</div>
-       <div id="q-carwash"><span class="ai o">${I('wash',22)}</span>Moyka chaqirish</div>
+       <div id="q-fuel"><span class="ai g">${I('fuel',22)}</span>Benzin chaqirish</div>
+       <div id="q-electric"><span class="ai v">${I('zap',22)}</span>Elektr chaqirish</div>
+       <div id="q-carwash"><span class="ai o">${I('wash',22)}</span>Avto yuvishni chaqirish</div>
      </div>
    </div>
    <div class="card" id="nearCard"><h2 class="sec">Yaqin atrofdagi servislar</h2><div class="empty">Yuklanmoqda...</div></div>
@@ -357,13 +357,13 @@ async function home(){
   $('#w-masters').onclick=()=>mastersPage();
   $('#w-prem').onclick=()=>premiumPage();
   $('#q-evac').onclick=()=>callOutList('evacuator');
-  $('#q-fuel').onclick=()=>callOutList('fuel');
+  $('#q-fuel').onclick=()=>locationChoice('fuel','Benzin chaqirish');
   // qo'shimcha xizmatlar
   $$('#view [data-extra]').forEach(el=>{const c=S.cats.find(x=>x.id===el.dataset.extra);el.onclick=()=>locationChoice(c.id,c.name)});
-  $$('#view [data-loc-carwash]').forEach(el=>el.onclick=()=>locationsPage('carwash','Moyka manzillari'));
-  $$('#view [data-loc-gasstation]').forEach(el=>el.onclick=()=>locationsPage('gasstation','Zapravka manzillari'));
-  $('#q-electric').onclick=()=>phoneSheet('Elektr dastavka','Elektr dastavka chaqirish uchun qo\'ng\'iroq qiling','electric_delivery_phone');
-  $('#q-carwash').onclick=()=>phoneSheet('Moyka chaqirish','Moyka chaqirish uchun qo\'ng\'iroq qiling','carwash_call_phone');
+  $$('#view [data-loc-carwash]').forEach(el=>el.onclick=()=>locationsPage('carwash','Avto yuvish manzillari'));
+  $$('#view [data-loc-gasstation]').forEach(el=>el.onclick=()=>locationsPage('gasstation','Yoqilg\'i quyish manzillari'));
+  $('#q-electric').onclick=()=>phoneSheet('Elektr chaqirish','Elektr chaqirish uchun qo\'ng\'iroq qiling','electric_delivery_phone');
+  $('#q-carwash').onclick=()=>phoneSheet('Avto yuvishni chaqirish','Avto yuvishni chaqirish uchun qo\'ng\'iroq qiling','carwash_call_phone');
   drawProfHome();drawSvcHome();
   $('#promoBtn').onclick=()=>premiumPage();
   aiAssistant();rvMountHome();
@@ -444,7 +444,7 @@ async function categoryServicesPage(catId,name){
 async function nearbyMapPage(catId,catName,focus){
   await getLocation();
   const params=catId?`&category=${encodeURIComponent(catId)}`:'';
-  const title=focus?(focus.name+' — yo\'nalish'):(catId==='evacuator'?'Yaqin atrofdagi evakuatorlar':catId==='fuel'?'Yaqin atrofdagi benzin dastavkachilar':'Yaqin atrofdagi servislar');
+  const title=focus?(focus.name+' — yo\'nalish'):(catId==='evacuator'?'Yaqin atrofdagi evakuatorlar':catId==='fuel'?'Yaqin atrofdagi benzin ijrochilari':'Yaqin atrofdagi servislar');
   $('#view').innerHTML=`<div class="col full"><div class="pagehead"><button class="backbtn" id="bk">${I('back',18)}</button><h1>${esc(title)}</h1><span style="flex:1"></span><button class="btn sm o" id="nearestBtn">${I('nav',15)} Eng yaqinini tanlash</button></div>
    <div class="card"><div class="mapbox" id="map"></div></div></div>`;
   $('#bk').onclick=()=>['evacuator','fuel','auto_service'].includes(catId)?go('home'):typesPage();
@@ -825,7 +825,7 @@ async function callOutList(kind){
   await getLocation();
   const r=await api(`/api/services?lat=${S.lat}&lng=${S.lng}&radius=50&category=${kind}`);
   const list=r.ok?r.d:[];
-  const title=kind==='fuel'?'Benzin dastavkachilar':'Evakuatorlar';
+  const title=kind==='fuel'?'Benzin ijrochilari':'Evakuatorlar';
   $('#view').innerHTML=`<div class="col full"><div class="pagehead"><button class="backbtn" data-p="home">${I('back',18)}</button><h1>Yaqin atrofdagi ${title.toLowerCase()}</h1></div>
    <div class="card">${list.length?`<div class="list">${list.map(svcRow).join('')}</div>`:`<div class="empty">Hozircha faol (onlayn) ${title.toLowerCase()} yo'q</div>`}</div></div>`;
   $$('[data-svc]').forEach(el=>el.onclick=async()=>{const s=list.find(x=>x.id===+el.dataset.svc);callOutSheet(s)});
@@ -840,7 +840,7 @@ async function callOutSheet(s){
     if(isFuel){if(!fuelType)return null;const l=parseFloat($('#cl').value);if(!(l>0))return null;return (S.pricing.fuel_delivery_fee||0)+l*((ft.find(f=>f.id===fuelType)||{}).price_per_liter||0)}
     return S.pricing.evacuator_price||null};
   const drawTotal=()=>{const t=total();$('#totV').textContent=t!=null?money(t):'—';$('#cfBtn').disabled=!(t!=null&&isUrgent!=null&&fuelType||(!isFuel&&t!=null&&isUrgent!=null))};
-  sheet(`<h3 style="margin-bottom:2px">${isFuel?'Benzin dastavka chaqirish':'Evakuator chaqirish'}</h3>
+  sheet(`<h3 style="margin-bottom:2px">${isFuel?'Benzin chaqirish':'Evakuator chaqirish'}</h3>
    <small style="color:var(--t2)">${esc(s.name)}</small>
    ${isFuel?`<div class="field" style="margin-top:14px"><label>Necha litr kerak?</label><input id="cl" type="number" value="10" min="1"></div>
    <div class="field"><label>Benzin turini tanlang</label><div class="chips" id="ftChips">${ft.map(f=>`<span class="chip" data-ft="${f.id}">${esc(f.label)} · ${money(f.price_per_liter)}/l</span>`).join('')}</div></div>`:''}
@@ -1196,14 +1196,14 @@ const FAQ=[
   ["Buyurtmani bekor qilsam bo'ladimi?","Buyurtma ochilgan sahifada bekor qilish imkoniyati bor bo'lsa, shu yerdan bekor qilasiz. Agar usta allaqachon yo'lga chiqqan bo'lsa, avval chat orqali kelishing yoki operatorga qo'ng'iroq qiling."],
   ["Narxlar qanday aniqlanadi?","Narx xizmat turiga va mashina turiga (Sedan yoki Krossover) bog'liq. Aniq narxlar «Xizmatlar» bo'limida ko'rsatilgan; qo'shimcha kelishuvlar usta bilan chatda hal qilinadi."]]},
  {i:'truck',t:"Maxsus xizmatlar",q:[
-  ["Evakuator yoki benzin yetkazishni qanday chaqiraman?","Bosh sahifadagi «Tezkor harakatlar» bo'limidan «Evakuator chaqirish» yoki «Benzin yetkazish» ni bosing, yaqin atrofdagi ijrochilar ro'yxatidan tanlang."],
-  ["Moyka va zapravka manzillarini qayerdan topaman?","Bosh sahifadagi «Qo'shimcha xizmatlar» bo'limida «Moyka manzillari» va «Zapravka manzillari» bor — ular xaritada va ro'yxatda ko'rsatiladi."]]},
+  ["Evakuator yoki benzinni qanday chaqiraman?","Bosh sahifadagi «Tezkor harakatlar» bo'limidan «Evakuator chaqirish» yoki «Benzin chaqirish» ni bosing, yaqin atrofdagi ijrochilar ro'yxatidan tanlang."],
+  ["Avto yuvish va yoqilg'i quyish manzillarini qayerdan topaman?","Bosh sahifadagi «Qo'shimcha xizmatlar» bo'limida «Avto yuvish manzillari» va «Yoqilg\'i quyish manzillari» bor — ular xaritada va ro'yxatda ko'rsatiladi."]]},
  {i:'crown',t:"Premium va baholash",q:[
   ["Premium servis nima?","Premium servis — VIP xizmatlar va qo'shimcha imtiyozlar bo'limi. Batafsil ma'lumot va ulanish uchun «Premium servis» sahifasini oching yoki operator bilan bog'laning: +998 77 090 73 94."],
   ["Xizmatni qanday baholayman?","Buyurtmangiz «Yakunlandi» holatiga o'tgach, buyurtma sahifasida yoki «Mijozlar fikrlari» blokidagi «Fikr bildirish» tugmasi orqali 1 dan 5 gacha baho qo'yib, izoh qoldirasiz."]]}
 ];
 const FAQ_SYS=`Siz Gofix — online avtoservis veb-saytining yordamchisisiz. Foydalanuvchining sayt haqidagi savollariga qisqa, aniq va do'stona javob bering.
-Saytda bor bo'limlar: Bosh sahifa, Xizmatlar (Sedan/Krossover narxlari), Ustalar va servislar (xarita/ro'yxat, reyting), Buyurtmalarim (holat, usta bilan chat, yakunlangach baholash), Mening mashinalarim, Xabarlar, Buyurtmalar tarixi, Profil sozlamalari, Premium servis, AI yordamchi (mashina muammosini matn/ovoz/rasm bilan tahlil qiladi). Tezkor harakatlar: evakuator chaqirish, benzin yetkazish, elektr dastavka va moyka chaqirish (telefon orqali). Moyka va zapravka manzillari bor. Kirish telefon raqam va SMS kod orqali.
+Saytda bor bo'limlar: Bosh sahifa, Xizmatlar (Sedan/Krossover narxlari), Ustalar va servislar (xarita/ro'yxat, reyting), Buyurtmalarim (holat, usta bilan chat, yakunlangach baholash), Mening mashinalarim, Xabarlar, Buyurtmalar tarixi, Profil sozlamalari, Premium servis, AI yordamchi (mashina muammosini matn/ovoz/rasm bilan tahlil qiladi). Tezkor harakatlar: evakuator chaqirish, benzin chaqirish, elektr chaqirish va avto yuvishni chaqirish (telefon orqali). Moyka va zapravka manzillari bor. Kirish telefon raqam va SMS kod orqali.
 Aniq narx, to'lov, bekor qilish shartlari yoki shikoyat kabi siz bilmagan narsalarni o'ylab topmang — operatorga murojaat qilishni ayting: +998 77 090 73 94 (24/7). Foydalanuvchi qaysi tilda yozsa (o'zbek lotin yoki rus), shu tilda javob bering. Javob 100 so'zdan oshmasin. Mashina nosozligi diagnostikasi so'ralsa, qisqa umumiy yo'l-yo'riq bering va batafsil tahlil uchun «AI yordamchi» bo'limini tavsiya qiling. Mavzudan tashqari savollarga javob bermang.`;
 const FAQH=[];let FAQ_BUSY=false;
 function faqPage(){
