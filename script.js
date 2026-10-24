@@ -55,7 +55,7 @@ function drawNav(){
   $('#bellN').hidden=!S.unread;$('#bellN').textContent=S.unread;
   $('#uname').textContent=S.name||'Kirish';$('#ava').textContent=(S.name||'?')[0].toUpperCase();
 }
-function go(p,arg){if(p==='notifs'&&!need())return;stopChat();killMaps();closeSheet();if(p!=='search'&&$('#q'))$('#q').value='';S.page=p;drawNav();scrollTo(0,0);$('#view').innerHTML='<div class="empty full">Yuklanmoqda...</div>';const PG={home,types:typesPage,masters:mastersPage,orders:ordersPage,cars:carsPage,history:historyPage,profile:profilePage,notifs:notifsPage,ai:aiPage,faq:faqPage,profs:professionsPage};(PG[p]||home)(arg)}
+function go(p,arg){if(p==='notifs'&&!need())return;stopTicks();stopChat();killMaps();closeSheet();if(p!=='search'&&$('#q'))$('#q').value='';S.page=p;drawNav();scrollTo(0,0);$('#view').innerHTML='<div class="empty full">Yuklanmoqda...</div>';const PG={home,types:typesPage,masters:mastersPage,orders:ordersPage,cars:carsPage,history:historyPage,profile:profilePage,notifs:notifsPage,ai:aiPage,faq:faqPage,profs:professionsPage};(PG[p]||home)(arg)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a){go(a.dataset.p);document.body.classList.remove('menu')}});
 $('#burger').onclick=()=>document.body.classList.toggle('menu');
 $('#bell').onclick=()=>{if(!need())return;go('notifs')};
@@ -281,7 +281,7 @@ function heroShow(k,dir){
   cur.classList.remove('on','left');cur.classList.add('out');cur.classList.toggle('rev',dir<0);nxt.classList.add('on');
   HERO.i=k;
   box.querySelectorAll('.hdots i').forEach((d,j)=>d.classList.toggle('on',j===k));
-  setTimeout(()=>{if(cur.classList.contains('out')){cur.classList.add('reset');cur.classList.remove('out','rev','left');void cur.offsetWidth;cur.classList.remove('reset')}},900);
+  setTimeout(()=>{if(cur.classList.contains('out')){cur.classList.add('reset');cur.classList.remove('out','rev','left');void cur.offsetWidth;cur.classList.remove('reset')}},1250);
 }
 function heroBad(img){   // rasm topilmasa — shu banner olib tashlanadi
   const box=$('#heroSl');const sl=img.closest('.hs');if(!box||!sl)return;
@@ -325,11 +325,12 @@ async function home(){
      <div class="feat f2" id="w-cars"><span class="fi">${I('car',24)}</span><b>Mashinalarim</b><small>Avtomobilingiz haqida ma'lumotlar</small><span class="go">${I('arrow',16)}</span></div>
    </div>
    <section class="card" id="profCard"><h2 class="sec">Usta kategoriyasi<a id="profAll">Barchasi ${I('chev',13)}</a></h2>
-     <div class="profrow" id="profRow"></div>
+     <div class="tick" id="profRow"><div class="tick-track"></div></div>
    </section>
-   <section class="card"><h2 class="sec">Xizmat turlari</h2>
-     <div class="svcrow" data-p="types"><div class="ic c2" style="width:46px;height:46px;margin:0;flex:none">${I('wrench',22)}</div><div style="flex:1"><b style="font-size:14px">Xizmat turlarini ko'rish</b><br><small style="color:var(--t2)">Sedan va Krossover uchun narxlar</small></div><span style="color:var(--t3)">${I('chev',18)}</span></div>
+   <section class="card" id="svcCard"><h2 class="sec">Xizmat turlari<a id="svcAll">Barchasi ${I('chev',13)}</a></h2>
+     <div class="tick" id="svcRow"><div class="tick-track"></div></div>
    </section>
+   <div class="premban" id="premBan"><img src="banner2.png" alt="Premium xizmat" onerror="this.parentElement.classList.add('nofile')"><span class="promo-fb">${I('crown',16)} Premium xizmat</span><button type="button" class="promo-btn" id="promoBtn">Batafsil ${I('arrow',16)}</button></div>
    <section class="card"><h2 class="sec">Qo'shimcha xizmatlar</h2>
      ${extra.map(extraRow).join('')}
      ${plainRow('wash','Moyka manzillari','loc-carwash')}
@@ -363,7 +364,8 @@ async function home(){
   $$('#view [data-loc-gasstation]').forEach(el=>el.onclick=()=>locationsPage('gasstation','Zapravka manzillari'));
   $('#q-electric').onclick=()=>phoneSheet('Elektr dastavka','Elektr dastavka chaqirish uchun qo\'ng\'iroq qiling','electric_delivery_phone');
   $('#q-carwash').onclick=()=>phoneSheet('Moyka chaqirish','Moyka chaqirish uchun qo\'ng\'iroq qiling','carwash_call_phone');
-  drawProfHome();
+  drawProfHome();drawSvcHome();
+  $('#promoBtn').onclick=()=>premiumPage();
   aiAssistant();rvMountHome();
   // yaqin servislar
   const r=await api(`/api/masters?lat=${S.lat}&lng=${S.lng}`);
@@ -536,13 +538,106 @@ async function paintProfImgs(){
   }));
 }
 function bindProfCards(){$$('[data-prof]').forEach(el=>el.onclick=()=>{const p=(S.profs||[]).find(x=>x.id===+el.dataset.prof);if(p)professionMastersPage(p)})}
+/* ===== O'ngdan chapga bittalab almashib turadigan lenta (xizmat turlari va usta kategoriyalari) ===== */
+const TICKS=[];
+function stopTicks(){while(TICKS.length)clearInterval(TICKS.pop())}
+function ticker(box,items,mk,after,gap=12,every=2600){
+  const track=box.querySelector('.tick-track');if(!track||!items.length)return;
+  track.innerHTML='';
+  const L=items.length,mod=n=>((n%L)+L)%L;
+  const start=Math.min(L,7);let head=0,busy=false,paused=false,last=Date.now();
+  const vis=()=>Math.ceil(parseFloat(getComputedStyle(box).getPropertyValue('--n'))||5);
+  const gp=()=>parseFloat(getComputedStyle(box).getPropertyValue('--g'))||gap;
+  const make=(i,cls)=>{const w=document.createElement('div');w.innerHTML=mk(items[mod(i)]).trim();const el=w.firstChild;if(cls)el.classList.add(cls);return el};
+  for(let k=0;k<start;k++)track.appendChild(make(k));
+  after&&after();
+  // dir: 1 = oldinga (o'ngdan chapga), -1 = orqaga (chapdan o'ngga)
+  const step=dir=>{
+    if(busy||!document.body.contains(track)||L<=vis())return;
+    busy=true;last=Date.now();
+    const unlock=setTimeout(()=>{busy=false},1500);
+    let gone,el,enter,leave=null;
+    if(dir>0){
+      gone=track.firstElementChild;
+      el=make(head+start,'');track.appendChild(el);head=mod(head+1);
+      after&&after();
+      enter=track.children[vis()];          // o'ng tomondan ko'rinadigan joyga kirib keladigan karta
+      enter.classList.add('tin');
+      const dist=gone.getBoundingClientRect().width+gp();
+      gone.classList.add('tout');
+      track.style.transition='transform .7s cubic-bezier(.65,0,.35,1)';
+      track.style.transform=`translateX(-${dist}px)`;
+    }else{
+      gone=track.lastElementChild;
+      el=make(head-1,'tin');track.insertBefore(el,track.firstChild);head=mod(head-1);
+      after&&after();
+      enter=el;
+      const dist=el.getBoundingClientRect().width+gp();
+      track.style.transition='none';track.style.transform=`translateX(-${dist}px)`;void track.offsetWidth;
+      leave=track.children[vis()];          // o'ng chetdan chiqib ketadigan karta
+      leave.classList.add('tout');
+      track.style.transition='transform .7s cubic-bezier(.65,0,.35,1)';
+      track.style.transform='translateX(0)';
+    }
+    setTimeout(()=>{gone.remove();track.style.transition='none';track.style.transform='';enter.classList.remove('tin');if(leave)leave.classList.remove('tout');busy=false;clearTimeout(unlock)},740);
+  };
+  if(L<=start&&L<=vis())return;
+  const id=setInterval(()=>{
+    if(!document.body.contains(track)){clearInterval(id);return}
+    if(paused||document.hidden||Date.now()-last<every-100)return;
+    step(1);
+  },every);
+  TICKS.push(id);
+  // sichqoncha ustida to'xtaydi
+  box.onmouseenter=()=>paused=true;
+  box.onmouseleave=()=>paused=false;
+  // qo'l (touch) yoki sichqoncha bilan sudrash: chapga - keyingisi, o'ngga - oldingisi
+  let x0=null,dragged=false;
+  const end=x=>{
+    if(x0===null)return;
+    const dx=x-x0;x0=null;
+    dragged=Math.abs(dx)>10;setTimeout(()=>dragged=false,0);
+    if(Math.abs(dx)>40)step(dx<0?1:-1);
+    last=Date.now();
+  };
+  box.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;x0=e.clientX;paused=true};
+  box.onpointerup=e=>{end(e.clientX);if(e.pointerType!=='mouse')setTimeout(()=>paused=false,2500)};
+  box.onpointercancel=()=>{x0=null};
+  box.onpointerleave=e=>{if(e.pointerType==='mouse'){end(e.clientX);paused=false}};
+  box.ondragstart=e=>e.preventDefault();
+  if(box._clk)box.removeEventListener('click',box._clk,true);
+  box._clk=e=>{if(dragged){e.stopImmediatePropagation();e.preventDefault()}};
+  box.addEventListener('click',box._clk,true);
+}
+const cntOf=o=>+(o.orders_count||o.order_count||o.total_orders||o.orders||0)||0;
 function drawProfHome(){
   const box=$('#profRow');if(!box)return;
-  const top=[...(S.profs||[])].sort(profRank).slice(0,5);
+  stopTicks();
+  const top=[...(S.profs||[])].sort((a,b)=>(cntOf(b)-cntOf(a))||profRank(a,b)).slice(0,15);
   if(!top.length){$('#profCard').style.display='none';return}
-  box.innerHTML=top.map(profCard).join('');
   $('#profAll').onclick=()=>go('profs');
-  bindProfCards();paintProfImgs();
+  ticker(box,top,profCard,paintProfImgs);
+  box.onclick=e=>{const c=e.target.closest('[data-prof]');if(!c)return;const p=(S.profs||[]).find(x=>x.id===+c.dataset.prof);if(p)professionMastersPage(p)};
+}
+/* Xizmat turlari: eng ko'p buyurtma qilingan 15 tasi */
+const SIMG={};
+async function paintSvcImgs(){
+  const ids=[...new Set($$('[data-simg]').map(e=>e.dataset.simg))];
+  await Promise.all(ids.map(async id=>{
+    if(!(id in SIMG)){const r=await api(`/api/service-types/${id}/image`);SIMG[id]=(r.ok&&r.d&&r.d.image_url)||''}
+    if(!SIMG[id])return;
+    $$(`[data-simg="${id}"]`).forEach(el=>{el.style.backgroundImage=`url(${SIMG[id]})`;el.innerHTML='';el.classList.add('img')});
+  }));
+}
+const svcCard=c=>{const pr=(+c.price_sedan)||(+c.price)||0;return `<div class="pcard" data-svc2="${esc(c.id)}" data-name="${esc(c.name)}"><div class="ic pi c2" ${(c.has_image&&!isNaN(+c.id))?`data-simg="${esc(c.id)}"`:''}>${I('wrench',26)}</div><b>${esc(c.name)}</b><small>${pr>0?money(pr)+' dan':'Xizmat'}</small></div>`};
+async function drawSvcHome(){
+  const box=$('#svcRow');if(!box)return;
+  const items=S.cats.filter(c=>!['evacuator','fuel','auto_service'].includes(c.id));
+  if(!items.length){$('#svcCard').style.display='none';return}
+  const top=items.map((c,i)=>[c,i]).sort((a,b)=>(cntOf(b[0])-cntOf(a[0]))||(a[1]-b[1])).map(x=>x[0]).slice(0,15);
+  $('#svcAll').onclick=()=>go('types');
+  ticker(box,top,svcCard,paintSvcImgs);
+  box.onclick=e=>{const c=e.target.closest('[data-svc2]');if(c)locationChoice(c.dataset.svc2,c.dataset.name)};
 }
 /* "Barchasi": barcha kasblar (bosh sahifadagi 5 tadan tashqari ham) */
 async function professionsPage(){
@@ -1085,17 +1180,6 @@ $('#city').innerHTML=I('pin',17)+' Toshkent shahri';$('#sIc').innerHTML=I('searc
    d.innerHTML=`<span class="prem-ic">${I('crown',20)}</span><b>Premium obuna</b><p>Ko'proq imtiyozlar, tezroq xizmat, maxsus takliflar!</p><button type="button" id="premSub">Obuna bo'lish</button>`;
    side.insertBefore(d,$('#sidefoot'));
    $('#premSub').onclick=()=>{sheet(`<div style="text-align:center;padding:4px 0 6px"><div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#2f6bff,#5b9bff);display:grid;place-items:center;color:#fff;margin:0 auto 12px">${I('crown',30)}</div><h3 style="margin:0 0 8px">Premium obuna</h3><p style="font-size:13px;color:var(--t2);line-height:1.55;margin:0 0 16px">Bu xizmat vaqtincha ishlamayapti. To'liq ma'lumot olish uchun operator bilan bog'laning.</p><div class="row" style="justify-content:center;gap:8px"><span>Operator</span><b>${OP}</b></div><br><a class="btn w" href="tel:${OP.replace(/\s/g,'')}">${I('phone',16)} Operatorga qo'ng'iroq qilish</a></div>`);document.body.classList.remove('menu')}}})();
-(()=>{if($('#promo'))return;const d=document.createElement('div');d.id='promo';d.className='promo';
-  d.innerHTML=`<div class="promo-in" id="promoIn"><img src="banner2.png" alt="Premium xizmat" onerror="this.parentElement.classList.add('nofile')"><span class="promo-fb">${I('crown',16)} Premium xizmat</span><button type="button" class="promo-btn" id="promoBtn">Batafsil ${I('arrow',16)}</button></div>`;
-  document.body.appendChild(d);
-  // banner balandligini o'lchab, sahifa pastiga joy qoldirish
-  const setH=()=>{const h=$('#promoIn').offsetHeight;if(h)document.documentElement.style.setProperty('--promoH',h+'px')};
-  $('#promoIn img').addEventListener('load',setH);addEventListener('resize',setH);
-  // Banner faqat bosh sahifada ko'rinadi: #view ichida bosh sahifa (#w-near) bo'lsa — ko'rsatiladi, aks holda yashiriladi
-  const sync=()=>{document.body.classList.toggle('onhome',!!$('#w-near'));setH()};
-  new MutationObserver(sync).observe($('#view'),{childList:true});sync();
-  $('#promoBtn').onclick=()=>{stopChat();killMaps();closeSheet();document.body.classList.remove('menu');S.page='premium';drawNav();scrollTo(0,0);premiumPage()};
-})();
 $('#sidefoot').innerHTML=`<div class="sup"><span class="sup-ic">${I('headset',24)}</span><div><small>Qo'llab-quvvatlash</small><b>+998 77 090 73 94</b><span>24/7</span></div></div>`;
 getLocation();drawNav();unread();
 if(S.token)go('home');else loginScreen();
