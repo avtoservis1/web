@@ -1046,25 +1046,16 @@ async function profilePage(){
 
 /* =====================================================================
    AI YORDAMCHI — alohida bo'lim (matn, ovozli xabar, rasm)
-   Claude kaliti: AI.key ga yoziladi (frontendda ishlaydi); bo'sh bo'lsa backend orqali
+   Hamma so'rovlar backend orqali (POST /api/ai/chat) - Claude kaliti faqat serverda.
    ===================================================================== */
 P.help='<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6M12 17h.01"/>';P.chat2='<path d="M4 5h16v11H9l-5 4z"/>';P.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
 P.image='<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/>';
 P.stop='<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/>';
 P.trash='<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>';
 const AI={
-  key:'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',                 // <-- Claude API kalitini shu yerga yozing: 'sk-ant-api03-...'  (bo'sh bo'lsa, backend orqali ishlaydi)
-  model:'claude-sonnet-5-5',
-  endpoint:API+'/api/ai/chat',   // zaxira: kalit bo'sh bo'lsa, backenddagi endpoint ishlatiladi
+  endpoint:API+'/api/ai/chat',
   phone:'+998 77 090 73 94'
 };
-const AI_SYS=`Siz Gofix — online avtoservis ilovasining AI yordamchisisiz. Foydalanuvchi mashina muammosini yozma, ovozli (matnga aylantirilgan) yoki rasm orqali aytadi.
-Javobingizda qisqa va tushunarli qilib bering:
-1) ehtimoliy sabablar (eng ehtimolidan boshlab),
-2) o'zi tekshirishi mumkin bo'lgan oddiy qadamlar,
-3) xavf darajasi — agar haydashni davom ettirish xavfli bo'lsa, buni aniq va birinchi bo'lib ayting (masalan: tormoz, qizib ketish, moy bosimi),
-4) qaysi turdagi ustaga yoki xizmatga murojaat qilish kerak — kerak bo'lsa ilovadagi "Xizmat turlari" yoki "Ustalar" bo'limidan buyurtma berishni tavsiya qiling.
-Foydalanuvchi qaysi tilda yozsa (o'zbek lotin yoki rus), o'sha tilda javob bering. Aniq tashxis qo'ya olmasangiz, buni ochiq ayting va bitta aniqlashtiruvchi savol bering. Rasm noaniq bo'lsa, shuni ayting. Javob 150 so'zdan oshmasin, qisqa ro'yxatlardan foydalaning. Avtomobilga aloqador bo'lmagan mavzularga javob bermang.`;
 const AIH=[];            // {role:'user'|'bot', text, img}
 let AI_BUSY=false,AI_IMG=null,AI_REC=null;
 let AI_CID=null;         // joriy suhbatning backenddagi id'si (tarix va statistika uchun)
@@ -1073,14 +1064,15 @@ const aiFmt=d=>{const p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.$
 function aiGroup(d){if(!d)return'Oldinroq';const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),b=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   const k=Math.round((a-b)/864e5);return k<=0?'Bugun':k===1?'Kecha':k<7?'Oxirgi 7 kun':k<30?'Oxirgi 30 kun':'Oldinroq'}
 // Asosiy chat backend orqali: suhbat saqlanadi (kirgan bo'lsa tarixda ko'rinadi) va admin statistikasiga tushadi.
-async function aiBackend(messages){
-  const body={messages,source:'web'};if(S.uid)body.user_id=+S.uid;if(AI_CID)body.conversation_id=AI_CID;
+async function aiBackend(messages,mode){
+  const body={messages,source:'web'};
+  if(mode)body.mode=mode;else{if(S.uid)body.user_id=+S.uid;if(AI_CID)body.conversation_id=AI_CID}
   let r;try{r=await fetch(AI.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
   catch(e){throw new Error("Server bilan aloqa yo'q")}
   const d=await r.json().catch(()=>null);
   if(r.status===503)throw new Error('NOKEY');
   if(!r.ok||!d)throw new Error((d&&d.detail)||'AI xatolik berdi');
-  if(d.conversation_id)AI_CID=d.conversation_id;
+  if(!mode&&d.conversation_id)AI_CID=d.conversation_id;
   return d.reply||'Javob olinmadi.';
 }
 const aiLang=()=>'uz-UZ';
@@ -1098,31 +1090,7 @@ function aiBuildMessages(){
     c.push({type:'text',text:m.text||(m.img?'Rasmdagi muammoni tahlil qiling.':'')});
     return{role:'user',content:c}});
 }
-async function askAI(msgs,sys){
-  const messages=msgs||aiBuildMessages();
-  if(!sys){try{return await aiBackend(messages)}catch(e){if(e.message!=='NOKEY'||!AI.key)throw e}}
-  let r;
-  if(AI.key){   // to'g'ridan-to'g'ri Claude API (frontenddan)
-    try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI.model,max_tokens:1000,system:sys||AI_SYS,messages})})}
-    catch(e){throw new Error("Internet bilan aloqa yo'q")}
-    const d=await r.json().catch(()=>null);
-    if(!r.ok){
-      const msg=(d&&d.error&&d.error.message)||'';
-      if(r.status===401)throw new Error("AI kaliti noto'g'ri");
-      if(/credit balance/i.test(msg))throw new Error("AI hisobida mablag' tugagan");
-      if(r.status===429)throw new Error("AI hozir band, birozdan so'ng urinib ko'ring");
-      throw new Error(msg||'AI xatolik berdi');
-    }
-    return ((d.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim())||'Javob olinmadi.';
-  }
-  // zaxira: backend orqali
-  try{r=await fetch(AI.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:sys?messages.map((m,i)=>i?m:{role:m.role,content:sys+'\n\n'+m.content}):messages})})}
-  catch(e){throw new Error("Server bilan aloqa yo'q")}
-  const d=await r.json().catch(()=>null);
-  if(r.status===503)throw new Error('NOKEY');
-  if(!r.ok||!d)throw new Error((d&&d.detail)||'AI xatolik berdi');
-  return d.reply||'Javob olinmadi.';
-}
+async function askAI(msgs,mode){return aiBackend(msgs||aiBuildMessages(),mode)}
 function aiResize(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;
   fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height));
     const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
@@ -1247,9 +1215,6 @@ const FAQ=[
   ["Premium servis nima?","Premium servis — VIP xizmatlar va qo'shimcha imtiyozlar bo'limi. Batafsil ma'lumot va ulanish uchun «Premium servis» sahifasini oching yoki operator bilan bog'laning: +998 77 090 73 94."],
   ["Xizmatni qanday baholayman?","Buyurtmangiz «Yakunlandi» holatiga o'tgach, buyurtma sahifasida yoki «Mijozlar fikrlari» blokidagi «Fikr bildirish» tugmasi orqali 1 dan 5 gacha baho qo'yib, izoh qoldirasiz."]]}
 ];
-const FAQ_SYS=`Siz Gofix — online avtoservis veb-saytining yordamchisisiz. Foydalanuvchining sayt haqidagi savollariga qisqa, aniq va do'stona javob bering.
-Saytda bor bo'limlar: Bosh sahifa, Xizmatlar (Sedan/Krossover narxlari), Ustalar va servislar (xarita/ro'yxat, reyting), Buyurtmalarim (holat, usta bilan chat, yakunlangach baholash), Mening mashinalarim, Xabarlar, Buyurtmalar tarixi, Profil sozlamalari, Premium servis, AI yordamchi (mashina muammosini matn/ovoz/rasm bilan tahlil qiladi). Tezkor harakatlar: evakuator chaqirish, benzin chaqirish, elektr chaqirish va avto yuvishni chaqirish (telefon orqali). Moyka va zapravka manzillari bor. Kirish telefon raqam va SMS kod orqali.
-Aniq narx, to'lov, bekor qilish shartlari yoki shikoyat kabi siz bilmagan narsalarni o'ylab topmang — operatorga murojaat qilishni ayting: +998 77 090 73 94 (24/7). Foydalanuvchi qaysi tilda yozsa (o'zbek lotin yoki rus), shu tilda javob bering. Javob 100 so'zdan oshmasin. Mashina nosozligi diagnostikasi so'ralsa, qisqa umumiy yo'l-yo'riq bering va batafsil tahlil uchun «AI yordamchi» bo'limini tavsiya qiling. Mavzudan tashqari savollarga javob bermang.`;
 const FAQH=[];let FAQ_BUSY=false;
 function faqPage(){
   stopChat();
@@ -1275,7 +1240,7 @@ function faqPage(){
     FAQH.push({role:'user',text:t});inp.value='';FAQ_BUSY=true;draw();
     log.scrollIntoView({behavior:'smooth',block:'nearest'});
     try{const m=FAQH.filter(x=>!x.err).slice(-10).map(x=>({role:x.role==='bot'?'assistant':'user',content:x.text}));
-      FAQH.push({role:'bot',text:await askAI(m,FAQ_SYS)})}
+      FAQH.push({role:'bot',text:await askAI(m,'faq')})}
     catch(e){FAQH.push({role:'bot',err:true,text:e.message==='NOKEY'?`AI hozircha ulanmagan. Operatorga qo'ng'iroq qiling: ${AI.phone}`:`Javob olib bo'lmadi: ${e.message}`})}
     FAQ_BUSY=false;if($('#fqLog')){draw();log.scrollIntoView({behavior:'smooth',block:'nearest'})}
   }
