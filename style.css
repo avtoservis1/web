@@ -416,3 +416,16 @@ body.onhome #view{padding-bottom:calc(var(--promoH) + 40px)}
 .hero2 .hs.out.rev{transform:translateX(28%)}
 .hero2 .hs.reset{transition:none!important}
 .hero2 .hs.reset{opacity:1}
+/* AI suhbatlar tarixi */
+.am.me span{white-space:pre-line}
+.aihh{display:flex;align-items:center;gap:10px;margin:4px 0 12px}.aihh h3{flex:1;font-size:18px;margin:0}
+.aihnew{display:inline-flex;align-items:center;gap:6px;background:var(--p);color:#fff;border-radius:12px;padding:9px 13px;font-weight:700;font-size:13px;cursor:pointer}
+.aihq{width:100%;box-sizing:border-box;border:1px solid var(--b);border-radius:12px;padding:10px 13px;outline:0;font-size:13px;margin-bottom:4px;font-family:inherit}
+.aihq:focus{border-color:var(--p)}
+.aihg{font-size:12px;font-weight:700;color:var(--t2);margin:14px 4px 6px}
+.aihi{display:flex;align-items:center;gap:10px;padding:9px 6px 9px 12px;border-radius:12px;cursor:pointer;transition:.15s}
+.aihi:hover{background:#f1f4fb}.aihi.on{background:#e5eeff}
+.aihic{color:var(--t2);display:grid;flex:none}
+.aiht{flex:1;min-width:0}.aiht b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aiht small{font-size:11.5px;color:var(--t2)}
+.aihd{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--t2);flex:none;cursor:pointer}.aihd:hover{background:#ffe5e3;color:var(--er)}
+.aihe{padding:26px 10px;text-align:center;color:var(--t2);font-size:13px;line-height:1.5}

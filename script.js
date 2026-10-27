@@ -112,7 +112,7 @@ const fmtPhoneIn=p=>{const d=p.replace(/\D/g,'').slice(0,9);let out='';for(let i
 function saveAuth(d,phone){S.token=d.token;S.uid=String(d.user_id);S.role=d.role||'user';S.name=d.name||phone;S.phone=phone;
   localStorage.setItem('token',S.token);localStorage.setItem('user_id',S.uid);localStorage.setItem('role',S.role);localStorage.setItem('phone',phone);localStorage.setItem('user_name',S.name);
   unread();toast('Xush kelibsiz!');go('home')}
-function logout(){['token','user_id','role','user_name','phone'].forEach(k=>localStorage.removeItem(k));Object.assign(S,{token:null,uid:null,name:null,role:null,unread:0});drawNav();go('home')}
+function logout(){['token','user_id','role','user_name','phone'].forEach(k=>localStorage.removeItem(k));AIH.length=0;AI_CID=null;Object.assign(S,{token:null,uid:null,name:null,role:null,unread:0});drawNav();go('home')}
 
 async function autoLoginTest(){const r=await api('/api/login',{m:'POST',b:{phone:TEST_PHONE,password:TEST_PASS}});if(r.ok)saveAuth(r.d,TEST_PHONE);else toast(r.msg||'Xatolik')}
 
@@ -1067,6 +1067,22 @@ Javobingizda qisqa va tushunarli qilib bering:
 Foydalanuvchi qaysi tilda yozsa (o'zbek lotin yoki rus), o'sha tilda javob bering. Aniq tashxis qo'ya olmasangiz, buni ochiq ayting va bitta aniqlashtiruvchi savol bering. Rasm noaniq bo'lsa, shuni ayting. Javob 150 so'zdan oshmasin, qisqa ro'yxatlardan foydalaning. Avtomobilga aloqador bo'lmagan mavzularga javob bermang.`;
 const AIH=[];            // {role:'user'|'bot', text, img}
 let AI_BUSY=false,AI_IMG=null,AI_REC=null;
+let AI_CID=null;         // joriy suhbatning backenddagi id'si (tarix va statistika uchun)
+const aiTime=v=>{if(!v)return null;const d=new Date(/Z$|[+-]\d\d:\d\d$/.test(v)?v:v+'Z');return isNaN(d)?null:d};
+const aiFmt=d=>{const p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`};
+function aiGroup(d){if(!d)return'Oldinroq';const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),b=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const k=Math.round((a-b)/864e5);return k<=0?'Bugun':k===1?'Kecha':k<7?'Oxirgi 7 kun':k<30?'Oxirgi 30 kun':'Oldinroq'}
+// Asosiy chat backend orqali: suhbat saqlanadi (kirgan bo'lsa tarixda ko'rinadi) va admin statistikasiga tushadi.
+async function aiBackend(messages){
+  const body={messages,source:'web'};if(S.uid)body.user_id=+S.uid;if(AI_CID)body.conversation_id=AI_CID;
+  let r;try{r=await fetch(AI.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  catch(e){throw new Error("Server bilan aloqa yo'q")}
+  const d=await r.json().catch(()=>null);
+  if(r.status===503)throw new Error('NOKEY');
+  if(!r.ok||!d)throw new Error((d&&d.detail)||'AI xatolik berdi');
+  if(d.conversation_id)AI_CID=d.conversation_id;
+  return d.reply||'Javob olinmadi.';
+}
 const aiLang=()=>'uz-UZ';
 const mdAI=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').map(l=>/^\s*[-*•]\s+/.test(l)?`<div class="li">${l.replace(/^\s*[-*•]\s+/,'')}</div>`:/^\s*\d+[.)]\s+/.test(l)?`<div class="li n">${l.trim()}</div>`:l.trim()?`<p>${l}</p>`:'').join('');
 function aiMsgHTML(m){return m.role==='user'
@@ -1084,6 +1100,7 @@ function aiBuildMessages(){
 }
 async function askAI(msgs,sys){
   const messages=msgs||aiBuildMessages();
+  if(!sys){try{return await aiBackend(messages)}catch(e){if(e.message!=='NOKEY'||!AI.key)throw e}}
   let r;
   if(AI.key){   // to'g'ridan-to'g'ri Claude API (frontenddan)
     try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI.model,max_tokens:1000,system:sys||AI_SYS,messages})})}
@@ -1117,7 +1134,7 @@ function aiPage(){
   stopChat();AI_IMG=null;aiStopRec();
   const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
   $('#view').innerHTML=`<div class="col full" style="max-width:760px;margin:0 auto">
-   <div class="pagehead" style="margin-bottom:0"><button class="backbtn" data-p="home">${I('back',18)}</button><h1>AI yordamchi</h1><span style="flex:1"></span><button class="backbtn" id="aiClr" title="Yangi suhbat">${I('trash',18)}</button></div>
+   <div class="pagehead" style="margin-bottom:0"><button class="backbtn" data-p="home">${I('back',18)}</button><h1>AI yordamchi</h1><span style="flex:1"></span><button class="backbtn" id="aiHist" title="Suhbatlar tarixi">${I('clock',18)}</button><button class="backbtn" id="aiClr" title="Yangi suhbat">${I('plus',18)}</button></div>
    <div class="card aichat">
     <div class="aimsgs" id="aiMsgs"></div>
     <div class="aiprev" id="aiPrev" hidden></div>
@@ -1157,7 +1174,35 @@ function aiPage(){
   $('#aiImgB').onclick=()=>$('#aiFile').click();
   $('#aiFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
     try{AI_IMG=await aiResize(f);prev()}catch(err){toast('Rasmni o\'qib bo\'lmadi')}};
-  $('#aiClr').onclick=()=>{if(AI_BUSY)return;AIH.length=0;AI_IMG=null;prev();draw()};
+  const newChat=()=>{if(AI_BUSY)return;AIH.length=0;AI_CID=null;AI_IMG=null;prev();draw()};
+  $('#aiClr').onclick=newChat;
+  const openConv=async id=>{
+    if(AI_BUSY)return;closeSheet();AI_BUSY=true;draw();
+    const r=await api(`/api/ai/conversations/${id}?user_id=${S.uid}`);
+    AI_BUSY=false;if(!$('#aiMsgs'))return;
+    if(!r.ok||!r.d){toast("Suhbatni yuklab bo'lmadi");draw();return}
+    AIH.length=0;(r.d.messages||[]).forEach(m=>AIH.push({role:m.role==='assistant'?'bot':'user',text:m.has_image?'📷 Rasm yuborilgan'+(m.text?'\n'+m.text:''):m.text}));
+    AI_CID=id;AI_IMG=null;prev();draw()};
+  $('#aiHist').onclick=async()=>{
+    if(AI_BUSY)return;aiStopRec();
+    if(!S.uid){sheet(`<div class="aihh"><h3>Suhbatlar tarixi</h3></div><div class="aihe">Suhbatlaringizni saqlash va keyin davom ettirish uchun tizimga kiring.</div><div style="text-align:center"><button class="btn" id="aiLog">Kirish</button></div>`);
+      $('#aiLog').onclick=()=>{closeSheet();need()};return}
+    sheet(`<div class="aihh"><h3>Suhbatlar tarixi</h3><button class="aihnew" id="aiHN">${I('plus',16)} Yangi suhbat</button></div><input class="aihq" id="aiHQ" placeholder="Suhbatlarni qidirish"><div id="aiHL"><div class="aihe">Yuklanmoqda...</div></div>`);
+    $('#aiHN').onclick=()=>{closeSheet();newChat()};
+    const r=await api(`/api/ai/conversations?user_id=${S.uid}`);
+    if(!$('#aiHL'))return;
+    if(!r.ok||!Array.isArray(r.d)){$('#aiHL').innerHTML=`<div class="aihe">Yuklab bo'lmadi</div>`;return}
+    let items=r.d;
+    const render=()=>{const q=($('#aiHQ').value||'').trim().toLowerCase();let last='',h='';
+      items.filter(c=>!q||String(c.title).toLowerCase().includes(q)).forEach(c=>{const t=aiTime(c.updated_at),g=aiGroup(t);
+        if(g!==last){last=g;h+=`<div class="aihg">${g}</div>`}
+        h+=`<div class="aihi${c.id===AI_CID?' on':''}" data-id="${c.id}"><span class="aihic">${I('chat',17)}</span><div class="aiht"><b>${esc(c.title)}</b><small>${esc([c.topic,t&&aiFmt(t)].filter(Boolean).join(' • '))}</small></div><button class="aihd" data-del="${c.id}" title="O'chirish">${I('trash',16)}</button></div>`});
+      $('#aiHL').innerHTML=h||`<div class="aihe">${q?'Hech narsa topilmadi':"Hali suhbatlar yo'q. AI yordamchiga savol bering — suhbatlar shu yerda saqlanadi."}</div>`;
+      $$('#aiHL [data-id]').forEach(el=>el.onclick=e=>{if(!e.target.closest('[data-del]'))openConv(+el.dataset.id)});
+      $$('#aiHL [data-del]').forEach(el=>el.onclick=async e=>{e.stopPropagation();if(!confirm("Suhbat tarixdan o'chirilsinmi?"))return;
+        const id=+el.dataset.del,d=await api(`/api/ai/conversations/${id}?user_id=${S.uid}`,{m:'DELETE'});
+        if(!d.ok)return toast("O'chirib bo'lmadi");items=items.filter(c=>c.id!==id);if(id===AI_CID)newChat();render()})};
+    $('#aiHQ').oninput=render;render()};
   $('#aiMic').onclick=()=>{
     if(AI_REC){aiStopRec();return}
     if(!SRc)return toast('Bu brauzer ovozni matnga aylantirishni qo\'llamaydi (Chrome yoki Safari kerak)');
