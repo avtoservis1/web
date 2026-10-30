@@ -17,7 +17,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>n==null||n===0?'':Number(n).toLocaleString('ru').replace(/,/g,' ')+" so'm";
 const fmtDT=d=>{if(!d)return'';try{const x=new Date(d);return `${String(x.getDate()).padStart(2,'0')}.${String(x.getMonth()+1).padStart(2,'0')}.${x.getFullYear()} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`}catch(e){return d}};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400)}
-async function api(path,o={}){try{const r=await fetch(API+path,{method:o.m||'GET',headers:{'Content-Type':'application/json'},body:o.b?JSON.stringify(o.b):undefined});const d=await r.json().catch(()=>null);return{ok:r.ok,status:r.status,d,msg:d&&d.detail}}catch(e){return{ok:false,d:null,msg:"Server bilan aloqa yo'q"}}}
+// Sahifa almashganda (go) oldingi sahifaning tugallanmagan GET so'rovlari bekor qilinadi va
+// hech qachon tugamaydi - eski sahifa yangi sahifa ustiga chizilib qolmasligi uchun.
+let NAV_AC=new AbortController();
+const NEVER=()=>new Promise(()=>{});
+async function api(path,o={}){const m=o.m||'GET';const sig=m==='GET'?NAV_AC.signal:undefined;try{const r=await fetch(API+path,{method:m,headers:{'Content-Type':'application/json'},body:o.b?JSON.stringify(o.b):undefined,signal:sig});const d=await r.json().catch(()=>null);if(sig&&sig.aborted)return NEVER();return{ok:r.ok,status:r.status,d,msg:d&&d.detail}}catch(e){if(sig&&sig.aborted)return NEVER();return{ok:false,d:null,msg:"Server bilan aloqa yo'q"}}}
 function modal(html){$('#box').innerHTML=html;$('#modal').hidden=false}
 function closeModal(){$('#modal').hidden=true}
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
@@ -35,8 +39,32 @@ const svcIcon=L.divIcon({className:'',html:'<div style="width:30px;height:30px;b
 const drvIcon=L.divIcon({className:'',html:'<div style="width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid #2f6bff;box-shadow:0 3px 10px rgba(0,0,0,.3);display:grid;place-items:center;color:#2f6bff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+P.truck+'</svg></div>',iconSize:[34,34],iconAnchor:[17,17]});
 
 /* ---------- joylashuv ---------- */
-function getLocation(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>{S.lat=p.coords.latitude;S.lng=p.coords.longitude;S.locOK=true;res({lat:S.lat,lng:S.lng})},()=>res(null),{timeout:10000})})}
-async function requireLocation(){let loc=await getLocation();if(loc)return loc;const okc=confirm("Chaqiruv/buyurtma uchun joylashuv (GPS) kerak. Joylashuvni yoqasizmi?");if(!okc)return null;loc=await getLocation();return loc}
+// Joylashuv bir marta aniqlangach eslab qolinadi: sahifalar uni kutmaydi, 2 daqiqadan
+// eskirsa fonda yangilanadi. Bir vaqtdagi so'rovlar bitta GPS so'roviga birlashadi va
+// joylashuv ruxsati oynasi javobsiz qolsa ham 8 soniyadan keyin albatta tugaydi.
+let LOC_P=null,LOC_T=0;
+function locNow(){
+  if(LOC_P)return LOC_P;
+  LOC_P=new Promise(res=>{
+    if(!navigator.geolocation)return res(null);
+    let done=false;const fin=v=>{if(done)return;done=true;LOC_P=null;res(v)};
+    setTimeout(()=>fin(null),8000);
+    navigator.geolocation.getCurrentPosition(p=>{S.lat=p.coords.latitude;S.lng=p.coords.longitude;S.locOK=true;LOC_T=Date.now();fin({lat:S.lat,lng:S.lng})},()=>fin(null),{timeout:8000,maximumAge:60000});
+  });
+  return LOC_P;
+}
+function getLocation(fresh){
+  // Sahifa almashsa (go), eski sahifa joylashuvni kutib qolib, keyin yangisining ustiga chizmasin.
+  const sig=NAV_AC.signal;
+  return getLocation0(fresh).then(v=>sig.aborted?NEVER():v);
+}
+function getLocation0(fresh){
+  if(S.locOK&&!fresh){if(Date.now()-LOC_T>120000)locNow();return Promise.resolve({lat:S.lat,lng:S.lng})}
+  // Sahifa uchun (fresh emas) ko'pi bilan 2.5 soniya kutiladi, GPS esa fonda davom etadi.
+  const p=fresh?locNow():Promise.race([locNow(),new Promise(r=>setTimeout(()=>r(null),2500))]);
+  return p.then(v=>v||(S.locOK?{lat:S.lat,lng:S.lng}:null));
+}
+async function requireLocation(){let loc=await getLocation(true);if(loc)return loc;const okc=confirm("Chaqiruv/buyurtma uchun joylashuv (GPS) kerak. Joylashuvni yoqasizmi?");if(!okc)return null;loc=await getLocation(true);return loc}
 
 /* ---------- ish vaqti tekshiruvi (main.dart dagidek) ---------- */
 const WD=['Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba','Yakshanba'];
@@ -55,7 +83,7 @@ function drawNav(){
   $('#bellN').hidden=!S.unread;$('#bellN').textContent=S.unread;
   $('#uname').textContent=S.name||'Kirish';$('#ava').textContent=(S.name||'?')[0].toUpperCase();
 }
-function go(p,arg){if(p==='notifs'&&!need())return;stopTicks();stopChat();killMaps();closeSheet();if(p!=='search'&&$('#q'))$('#q').value='';S.page=p;drawNav();scrollTo(0,0);$('#view').innerHTML='<div class="empty full">Yuklanmoqda...</div>';const PG={home,types:typesPage,masters:mastersPage,orders:ordersPage,cars:carsPage,history:historyPage,profile:profilePage,notifs:notifsPage,ai:aiPage,faq:faqPage,profs:professionsPage};(PG[p]||home)(arg)}
+function go(p,arg){if(p==='notifs'&&!need())return;NAV_AC.abort();NAV_AC=new AbortController();SRCH.p=null;stopTicks();stopChat();killMaps();closeSheet();if(p!=='search'&&$('#q'))$('#q').value='';S.page=p;drawNav();scrollTo(0,0);$('#view').innerHTML='<div class="empty full">Yuklanmoqda...</div>';const PG={home,types:typesPage,masters:mastersPage,orders:ordersPage,cars:carsPage,history:historyPage,profile:profilePage,notifs:notifsPage,ai:aiPage,faq:faqPage,profs:professionsPage};(PG[p]||home)(arg)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a){go(a.dataset.p);document.body.classList.remove('menu')}});
 $('#burger').onclick=()=>document.body.classList.toggle('menu');
 $('#bell').onclick=()=>{if(!need())return;go('notifs')};
