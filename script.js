@@ -21,7 +21,9 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setT
 // hech qachon tugamaydi - eski sahifa yangi sahifa ustiga chizilib qolmasligi uchun.
 let NAV_AC=new AbortController();
 const NEVER=()=>new Promise(()=>{});
-async function api(path,o={}){const m=o.m||'GET';const sig=m==='GET'?NAV_AC.signal:undefined;try{const r=await fetch(API+path,{method:m,headers:{'Content-Type':'application/json'},body:o.b?JSON.stringify(o.b):undefined,signal:sig});const d=await r.json().catch(()=>null);if(sig&&sig.aborted)return NEVER();return{ok:r.ok,status:r.status,d,msg:d&&d.detail}}catch(e){if(sig&&sig.aborted)return NEVER();return{ok:false,d:null,msg:"Server bilan aloqa yo'q"}}}
+// Servis/usta ro'yxatlari mijozga qarab beriladi (reviewer akkauntiga "Default servis" ko'rinadi).
+const withViewer=p=>S.uid&&/^\/api\/(services|masters)([/?]|$)/.test(p)?p+(p.includes('?')?'&':'?')+'viewer_id='+encodeURIComponent(S.uid):p;
+async function api(path,o={}){const m=o.m||'GET';path=withViewer(path);const sig=m==='GET'?NAV_AC.signal:undefined;try{const r=await fetch(API+path,{method:m,headers:{'Content-Type':'application/json'},body:o.b?JSON.stringify(o.b):undefined,signal:sig});const d=await r.json().catch(()=>null);if(sig&&sig.aborted)return NEVER();return{ok:r.ok,status:r.status,d,msg:d&&d.detail}}catch(e){if(sig&&sig.aborted)return NEVER();return{ok:false,d:null,msg:"Server bilan aloqa yo'q"}}}
 function modal(html){$('#box').innerHTML=html;$('#modal').hidden=false}
 function closeModal(){$('#modal').hidden=true}
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
