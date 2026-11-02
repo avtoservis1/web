@@ -87,7 +87,9 @@ function drawNav(){
 }
 function go(p,arg){if(p==='notifs'&&!need())return;NAV_AC.abort();NAV_AC=new AbortController();SRCH.p=null;stopTicks();stopChat();killMaps();closeSheet();if(p!=='search'&&$('#q'))$('#q').value='';S.page=p;drawNav();scrollTo(0,0);$('#view').innerHTML='<div class="empty full">Yuklanmoqda...</div>';const PG={home,types:typesPage,masters:mastersPage,orders:ordersPage,cars:carsPage,history:historyPage,profile:profilePage,notifs:notifsPage,ai:aiPage,faq:faqPage,profs:professionsPage};(PG[p]||home)(arg)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a){go(a.dataset.p);document.body.classList.remove('menu')}});
-$('#burger').onclick=()=>document.body.classList.toggle('menu');
+$('#burger').onclick=e=>{e.stopPropagation();document.body.classList.toggle('menu')};
+// Telefonda ochiq menyu: menyudan tashqariga (qorong'i fonga) bosilsa yopiladi.
+document.addEventListener('click',e=>{if(document.body.classList.contains('menu')&&!e.target.closest('#side'))document.body.classList.remove('menu')});
 $('#bell').onclick=()=>{if(!need())return;go('notifs')};
 $('#userBtn').onclick=()=>S.token?go('profile'):loginScreen();
 /* ---------- QIDIRUV: yozilgan matn o'chmaydi, natijalar jonli yangilanadi ---------- */
