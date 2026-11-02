@@ -110,7 +110,7 @@ async function searchPage(q){
   const words=q.toLowerCase().split(/\s+/).filter(Boolean);
   const match=o=>{const h=hay(o);return words.every(w=>h.includes(w))};
   const sv=svc.filter(match);
-  const tp=S.cats.filter(c=>!['evacuator','fuel','auto_service'].includes(c.id)&&match(c));
+  const tp=S.cats.filter(c=>!NON_TYPE_CATS.includes(c.id)&&match(c));
   const ms=mst.filter(match).sort((a,b)=>((a.distance??1e9)-(b.distance??1e9))||((b.rating||0)-(a.rating||0)));
   const sp=' style="margin-top:18px"';
   $('#sRes').innerHTML=(tp.length||sv.length||ms.length)
@@ -284,10 +284,11 @@ function addCarSheet(){return new Promise(res=>{
     const r=await api('/api/cars?user_id='+S.uid,{m:'POST',b:{model,plate_number:$('#cp').value.trim()||null,year:+$('#cy').value||null,color:$('#cc').value.trim()||null,fuel_type:$('#cf').value||null,is_primary:false}});
     if(!r.ok)return toast(r.msg||'Mashina qo\'shilmadi');closeSheet();toast('Mashina qo\'shildi');res(true)};
 })}
-const phoneSheet=(title,sub,pricingField)=>{loadPricing().then(()=>{const ph=(S.pricing&&S.pricing[pricingField])||'+998770907394';
-  sheet(`<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><div class="thumb">${I('phone',22)}</div><div><h3 style="margin:0">${title}</h3><small style="color:var(--t2)">${sub}</small></div></div>
-   <div class="row"><span>Telefon</span><b>${esc(ph)}</b></div><br>
-   <a class="btn w" href="tel:${esc(ph)}">${I('phone',16)} Qo'ng'iroq qilish</a>`)})};
+// Ijrochi mijoz oldiga o'zi boradigan (chaqiruv) turlar - ilovadagi mobileProviderTypes.
+const MOBILE_TYPES=['evacuator','fuel','electric','carwash'];
+const isMobileType=t=>MOBILE_TYPES.includes(t);
+const NON_TYPE_CATS=[...MOBILE_TYPES,'auto_service'];
+const CALLOUT_TITLE={evacuator:'Evakuator chaqirish',fuel:'Benzin chaqirish',electric:'Elektr chaqirish',carwash:'Avto yuvishni chaqirish'};
 
 /* =====================================================================
    BOSH SAHIFA — main.dart dagi HomeTab bilan bir xil
@@ -392,8 +393,8 @@ async function home(){
   $$('#view [data-extra]').forEach(el=>{const c=S.cats.find(x=>x.id===el.dataset.extra);el.onclick=()=>locationChoice(c.id,c.name)});
   $$('#view [data-loc-carwash]').forEach(el=>el.onclick=()=>locationsPage('carwash','Avto yuvish manzillari'));
   $$('#view [data-loc-gasstation]').forEach(el=>el.onclick=()=>locationsPage('gasstation','Yoqilg\'i quyish manzillari'));
-  $('#q-electric').onclick=()=>phoneSheet('Elektr chaqirish','Elektr chaqirish uchun qo\'ng\'iroq qiling','electric_delivery_phone');
-  $('#q-carwash').onclick=()=>phoneSheet('Avto yuvishni chaqirish','Avto yuvishni chaqirish uchun qo\'ng\'iroq qiling','carwash_call_phone');
+  $('#q-electric').onclick=()=>locationChoice('electric','Elektr chaqirish');
+  $('#q-carwash').onclick=()=>locationChoice('carwash','Avto yuvishni chaqirish');
   drawProfHome();drawSvcHome();
   $('#promoBtn').onclick=()=>premiumPage();
   aiAssistant();rvMountHome();
@@ -424,7 +425,7 @@ function aiAssistant(){
 let _carType='Sedan';
 async function typesPage(){
   await loadCats();
-  const items=S.cats.filter(c=>!['evacuator','fuel','auto_service'].includes(c.id));
+  const items=S.cats.filter(c=>!NON_TYPE_CATS.includes(c.id));
   $('#view').innerHTML=`<div class="col full">
    <div class="pagehead"><button class="backbtn" data-p="home">${I('back',18)}</button><h1>Xizmat turlari</h1></div>
    <div class="card">
@@ -453,7 +454,7 @@ function locationChoice(catId,name){
     <div class="svcrow" id="lc-map"><div class="ic c2" style="width:48px;height:48px;margin:0;flex:none">${I('pin',22)}</div><div style="flex:1"><b style="font-size:14px">Xarita orqali tanlash</b><br><small style="color:var(--t2)">${mastersFlow?'Servislarni xaritada ko\'ring, servisni bosib ustalarni reyting bo\'yicha tanlang':'Yaqin atrofdagi servislarni xaritada ko\'ring va eng yaqinini tanlang'}</small></div><span style="color:var(--t3)">${I('chev',18)}</span></div>
     <div class="svcrow" id="lc-list"><div class="ic c4" style="width:48px;height:48px;margin:0;flex:none">${I(mastersFlow?'users':'star',22)}</div><div style="flex:1"><b style="font-size:14px">${mastersFlow?'Ustalar ro\'yxatidan tanlash':'Ro\'yxat bo\'yicha tanlash'}</b><br><small style="color:var(--t2)">${mastersFlow?'Sizga eng yaqin ustalar birinchi, eng uzoqdagilari oxirida':'Servislar ro\'yxatidan tanlang'}</small></div><span style="color:var(--t3)">${I('chev',18)}</span></div>
    </div></div>`;
-  $('#bk').onclick=()=>['evacuator','fuel','auto_service'].includes(catId)?go('home'):typesPage();
+  $('#bk').onclick=()=>NON_TYPE_CATS.includes(catId)?go('home'):typesPage();
   $('#lc-map').onclick=()=>nearbyMapPage(catId||'auto_service',name);
   $('#lc-list').onclick=()=>mastersFlow?mastersPage({cat:catId,name}):categoryServicesPage(catId,name);
 }
@@ -474,10 +475,10 @@ async function categoryServicesPage(catId,name){
 async function nearbyMapPage(catId,catName,focus){
   await getLocation();
   const params=catId?`&category=${encodeURIComponent(catId)}`:'';
-  const title=focus?(focus.name+' — yo\'nalish'):(catId==='evacuator'?'Yaqin atrofdagi evakuatorlar':catId==='fuel'?'Yaqin atrofdagi benzin ijrochilari':'Yaqin atrofdagi servislar');
+  const title=focus?(focus.name+' — yo\'nalish'):(catId==='evacuator'?'Yaqin atrofdagi evakuatorlar':catId==='fuel'?'Yaqin atrofdagi benzin ijrochilari':catId==='electric'?'Yaqin atrofdagi elektr ustalari':catId==='carwash'?'Yaqin atrofdagi avto yuvish ijrochilari':'Yaqin atrofdagi servislar');
   $('#view').innerHTML=`<div class="col full"><div class="pagehead"><button class="backbtn" id="bk">${I('back',18)}</button><h1>${esc(title)}</h1><span style="flex:1"></span><button class="btn sm o" id="nearestBtn">${I('nav',15)} Eng yaqinini tanlash</button></div>
    <div class="card"><div class="mapbox" id="map"></div></div></div>`;
-  $('#bk').onclick=()=>['evacuator','fuel','auto_service'].includes(catId)?go('home'):typesPage();
+  $('#bk').onclick=()=>NON_TYPE_CATS.includes(catId)?go('home'):typesPage();
   const center=[S.lat,S.lng];
   const map=makeMap($('#map'),center,13);
   L.marker(center,{icon:userIcon}).addTo(map);
@@ -502,7 +503,7 @@ async function nearbyMapPage(catId,catName,focus){
 }
 /* servis kartochkasi (bottom sheet) — ilovadagi _ServiceBottomSheet */
 function serviceSheet(s){
-  const callOutOnly=s.provider_type==='evacuator'||s.provider_type==='fuel';
+  const callOutOnly=isMobileType(s.provider_type);
   sheet(`<h3 style="margin-bottom:4px">${esc(s.name)}</h3>
    ${s.address?`<small style="color:var(--t2);display:flex;align-items:center;gap:5px;margin-bottom:8px">${I('pin',13)} ${esc(s.address)}</small>`:''}
    <div style="display:flex;gap:14px;font-size:12px;color:var(--t2);margin-bottom:16px">${s.rating?`<span>${stars(s.rating,12)} ${s.rating}</span>`:''}${s.distance!=null?`<span>${Number(s.distance).toFixed(1)} km</span>`:''}${s.car_model?`<span>${esc(s.car_model)}</span>`:''}</div>
@@ -662,7 +663,7 @@ async function paintSvcImgs(){
 const svcCard=c=>{const pr=(+c.price_sedan)||(+c.price)||0;return `<div class="pcard" data-svc2="${esc(c.id)}" data-name="${esc(c.name)}"><div class="ic pi c2" ${(c.has_image&&!isNaN(+c.id))?`data-simg="${esc(c.id)}"`:''}>${I('wrench',26)}</div><b>${esc(c.name)}</b><small>${pr>0?money(pr)+' dan':'Xizmat'}</small></div>`};
 async function drawSvcHome(){
   const box=$('#svcRow');if(!box)return;
-  const items=S.cats.filter(c=>!['evacuator','fuel','auto_service'].includes(c.id));
+  const items=S.cats.filter(c=>!NON_TYPE_CATS.includes(c.id));
   if(!items.length){$('#svcCard').style.display='none';return}
   const top=items.map((c,i)=>[c,i]).sort((a,b)=>(cntOf(b[0])-cntOf(a[0]))||(a[1]-b[1])).map(x=>x[0]).slice(0,15);
   $('#svcAll').onclick=()=>go('types');
@@ -781,7 +782,7 @@ async function serviceDetail(id,catName){
   const r=await api('/api/services/'+id);if(!r.ok){toast('Servis topilmadi');return go('home')}
   const s=r.d;
   const selected=new Set();if(catName)s.categories.filter(c=>c.is_active&&c.category===catName).forEach(c=>selected.add(c.category));
-  const callOutOnly=s.provider_type==='evacuator'||s.provider_type==='fuel';
+  const callOutOnly=isMobileType(s.provider_type);
   const logo=(s.logo_url&&String(s.logo_url).startsWith('data:'))?`<div style="width:92px;height:92px;border-radius:50%;background:#e5eeff url(${s.logo_url}) center/contain no-repeat;margin:0 auto"></div>`:`<div style="width:92px;height:92px;border-radius:50%;background:#e5eeff;display:grid;place-items:center;color:var(--p);margin:0 auto">${I('wrench',38)}</div>`;
   $('#view').innerHTML=`<div class="col full" style="max-width:640px;margin:0 auto">
    <div class="pagehead"><button class="backbtn" data-p="home">${I('back',18)}</button><h1 style="font-size:18px">${esc(s.name)}</h1></div>
@@ -855,7 +856,7 @@ async function callOutList(kind){
   await getLocation();
   const r=await api(`/api/services?lat=${S.lat}&lng=${S.lng}&radius=50&category=${kind}`);
   const list=r.ok?r.d:[];
-  const title=kind==='fuel'?'Benzin ijrochilari':'Evakuatorlar';
+  const title={fuel:'Benzin ijrochilari',electric:'Elektr ustalari',carwash:'Avto yuvish ijrochilari'}[kind]||'Evakuatorlar';
   $('#view').innerHTML=`<div class="col full"><div class="pagehead"><button class="backbtn" data-p="home">${I('back',18)}</button><h1>Yaqin atrofdagi ${title.toLowerCase()}</h1></div>
    <div class="card">${list.length?`<div class="list">${list.map(svcRow).join('')}</div>`:`<div class="empty">Hozircha faol (onlayn) ${title.toLowerCase()} yo'q</div>`}</div></div>`;
   $$('[data-svc]').forEach(el=>el.onclick=async()=>{const s=list.find(x=>x.id===+el.dataset.svc);callOutSheet(s)});
@@ -863,25 +864,29 @@ async function callOutList(kind){
 async function callOutSheet(s){
   if(!need())return;
   await loadPricing();await getLocation();
-  const isFuel=s.provider_type==='fuel';
-  let fuelType=null,isUrgent=null;
+  const type=s.provider_type;
+  const isFuel=type==='fuel';
+  // "Shoshilinch / Shoshilinch emas" faqat evakuator va benzinda so'raladi.
+  const hasUrgency=type==='evacuator'||type==='fuel';
+  let fuelType=null,isUrgent=hasUrgency?null:false;
   const ft=(S.pricing&&S.pricing.fuel_types)||[];
   const total=()=>{if(!S.pricing)return null;
     if(isFuel){if(!fuelType)return null;const l=parseFloat($('#cl').value);if(!(l>0))return null;return (S.pricing.fuel_delivery_fee||0)+l*((ft.find(f=>f.id===fuelType)||{}).price_per_liter||0)}
+    if(type==='electric'||type==='carwash')return S.pricing[type+'_price']||0;
     return S.pricing.evacuator_price||null};
-  const drawTotal=()=>{const t=total();$('#totV').textContent=t!=null?money(t):'—';$('#cfBtn').disabled=!(t!=null&&isUrgent!=null&&fuelType||(!isFuel&&t!=null&&isUrgent!=null))};
-  sheet(`<h3 style="margin-bottom:2px">${isFuel?'Benzin chaqirish':'Evakuator chaqirish'}</h3>
+  const drawTotal=()=>{const t=total();$('#totV').textContent=t==null?'—':t===0?"0 so'm":money(t);$('#cfBtn').disabled=!(t!=null&&isUrgent!=null&&(!isFuel||fuelType))};
+  sheet(`<h3 style="margin-bottom:2px">${CALLOUT_TITLE[type]||'Evakuator chaqirish'}</h3>
    <small style="color:var(--t2)">${esc(s.name)}</small>
    ${isFuel?`<div class="field" style="margin-top:14px"><label>Necha litr kerak?</label><input id="cl" type="number" value="10" min="1"></div>
    <div class="field"><label>Benzin turini tanlang</label><div class="chips" id="ftChips">${ft.map(f=>`<span class="chip" data-ft="${f.id}">${esc(f.label)} · ${money(f.price_per_liter)}/l</span>`).join('')}</div></div>`:''}
    <div class="row"><span>${isFuel?'Yetkazib berish + benzin narxi':'Chaqiruv narxi'}</span><b id="totV" style="color:var(--p)">—</b></div>
-   <div class="field" style="margin-top:12px"><label>Chaqiruv turi</label>
-    <div class="urg"><div id="uY" style="background:#ffecec;color:var(--er)">${I('zap',16)} Shoshilinch</div><div id="uN" style="background:#dcf7e6;color:var(--ok)">${I('check',16)} Shoshilinch emas</div></div></div>
+   ${hasUrgency?`<div class="field" style="margin-top:12px"><label>Chaqiruv turi</label>
+    <div class="urg"><div id="uY" style="background:#ffecec;color:var(--er)">${I('zap',16)} Shoshilinch</div><div id="uN" style="background:#dcf7e6;color:var(--ok)">${I('check',16)} Shoshilinch emas</div></div></div>`:'<div style="height:14px"></div>'}
    <button class="btn w" id="cfBtn" disabled>Chaqirishni tasdiqlash</button>`);
   if(isFuel){$('#cl').oninput=drawTotal;
     $$('#ftChips .chip').forEach(c=>c.onclick=()=>{fuelType=c.dataset.ft;$$('#ftChips .chip').forEach(x=>x.classList.toggle('on',x===c));drawTotal()})}
-  $('#uY').onclick=()=>{isUrgent=true;$('#uY').style.cssText='background:var(--er);color:#fff';$('#uN').style.cssText='background:#dcf7e6;color:var(--ok)';drawTotal()};
-  $('#uN').onclick=()=>{isUrgent=false;$('#uN').style.cssText='background:var(--ok);color:#fff';$('#uY').style.cssText='background:#ffecec;color:var(--er)';drawTotal()};
+  if(hasUrgency){$('#uY').onclick=()=>{isUrgent=true;$('#uY').style.cssText='background:var(--er);color:#fff';$('#uN').style.cssText='background:#dcf7e6;color:var(--ok)';drawTotal()};
+  $('#uN').onclick=()=>{isUrgent=false;$('#uN').style.cssText='background:var(--ok);color:#fff';$('#uY').style.cssText='background:#ffecec;color:var(--er)';drawTotal()}}
   drawTotal();
   $('#cfBtn').onclick=async()=>{
     if(!S.locOK){const l=await requireLocation();if(!l)return toast('Joylashuv yoqilishi shart')}
@@ -1239,7 +1244,7 @@ const FAQ=[
   ["Buyurtmani bekor qilsam bo'ladimi?","Buyurtma ochilgan sahifada bekor qilish imkoniyati bor bo'lsa, shu yerdan bekor qilasiz. Agar usta allaqachon yo'lga chiqqan bo'lsa, avval chat orqali kelishing yoki operatorga qo'ng'iroq qiling."],
   ["Narxlar qanday aniqlanadi?","Narx xizmat turiga va mashina turiga (Sedan yoki Krossover) bog'liq. Aniq narxlar «Xizmatlar» bo'limida ko'rsatilgan; qo'shimcha kelishuvlar usta bilan chatda hal qilinadi."]]},
  {i:'truck',t:"Maxsus xizmatlar",q:[
-  ["Evakuator yoki benzinni qanday chaqiraman?","Bosh sahifadagi «Tezkor harakatlar» bo'limidan «Evakuator chaqirish» yoki «Benzin chaqirish» ni bosing, yaqin atrofdagi ijrochilar ro'yxatidan tanlang."],
+  ["Evakuator yoki benzinni qanday chaqiraman?","Bosh sahifadagi «Tezkor harakatlar» bo'limidan «Evakuator chaqirish», «Benzin chaqirish», «Elektr chaqirish» yoki «Avto yuvishni chaqirish» ni bosing, yaqin atrofdagi ijrochilar ro'yxatidan tanlang."],
   ["Avto yuvish va yoqilg'i quyish manzillarini qayerdan topaman?","Bosh sahifadagi «Qo'shimcha xizmatlar» bo'limida «Avto yuvish manzillari» va «Yoqilg\'i quyish manzillari» bor — ular xaritada va ro'yxatda ko'rsatiladi."]]},
  {i:'crown',t:"Premium va baholash",q:[
   ["Premium servis nima?","Premium servis — VIP xizmatlar va qo'shimcha imtiyozlar bo'limi. Batafsil ma'lumot va ulanish uchun «Premium servis» sahifasini oching yoki operator bilan bog'laning: +998 77 090 73 94."],
