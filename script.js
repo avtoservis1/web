@@ -509,7 +509,8 @@ function serviceSheet(s){
   sheet(`<h3 style="margin-bottom:4px">${esc(s.name)}</h3>
    ${s.address?`<small style="color:var(--t2);display:flex;align-items:center;gap:5px;margin-bottom:8px">${I('pin',13)} ${esc(s.address)}</small>`:''}
    <div style="display:flex;gap:14px;font-size:12px;color:var(--t2);margin-bottom:16px">${s.rating?`<span>${stars(s.rating,12)} ${s.rating}</span>`:''}${s.distance!=null?`<span>${Number(s.distance).toFixed(1)} km</span>`:''}${s.car_model?`<span>${esc(s.car_model)}</span>`:''}</div>
-   <div style="display:flex;gap:10px">
+   ${callOutOnly?'':navBtns(s)}
+   <div style="display:flex;gap:10px;margin-top:12px">
     ${s.phone?`<a class="btn o" style="width:52px;height:48px;border-radius:14px;flex:none;padding:0" href="tel:${esc(s.phone)}">${I('phone',18)}</a>`:''}
     <button class="btn w" id="sb">${callOutOnly?'Chaqirish':'Bronlash / Xizmatga yozilish'}</button>
    </div>`);
@@ -517,11 +518,16 @@ function serviceSheet(s){
     if(callOutOnly)callOutSheet(s);
     else{if(!isOpenNow(s))return closedWarn(s.name);serviceDetail(s.id)}};
 }
+/* Servisgacha yo'l ko'rsatish: Google Maps / Yandex navigatsiyasini ochadi (telefonda ilovaning o'zi ochiladi) */
+const navBtns=s=>s.latitude==null||s.longitude==null?'':`<div style="display:flex;gap:8px;margin-top:12px">
+   <a class="btn o" style="flex:1;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${s.latitude},${s.longitude}&travelmode=driving">${I('nav',15)} Google Maps</a>
+   <a class="btn o" style="flex:1;text-decoration:none" href="https://yandex.uz/maps/?rtext=~${s.latitude},${s.longitude}&rtt=auto">${I('nav',15)} Yandex</a></div>`;
 /* xaritada servis bosilganda: shu servisdagi ustalar (reyting bo'yicha) */
 function serviceMastersSheet(s,catId,catName,masters){
   sheet(`<h3 style="margin-bottom:4px">${esc(s.name)}</h3>
    ${s.address?`<small style="color:var(--t2);display:flex;gap:5px;align-items:center;margin-bottom:4px">${I('pin',13)} ${esc(s.address)}</small>`:''}
    ${s.distance!=null?`<small style="color:var(--t2)">${Number(s.distance).toFixed(1)} km</small>`:''}
+   ${navBtns(s)}
    <h2 class="sec" style="margin:14px 0 4px;font-size:15px">Ustani tanlang</h2>
    <small style="color:var(--t3)">Reytingi eng yuqori usta birinchi</small>
    <div style="margin-top:10px">${masters.length?masters.map((m,i)=>masterRow(m,i)).join(''):'<div class="empty">Bu servisda usta topilmadi</div>'}</div>`);
