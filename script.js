@@ -71,7 +71,10 @@ async function requireLocation(){let loc=await getLocation(true);if(loc)return l
 /* ---------- ish vaqti tekshiruvi (main.dart dagidek) ---------- */
 const WD=['Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba','Yakshanba'];
 function isOpenNow(s){const pt=s.provider_type||'auto_service';if(pt!=='auto_service')return true;const now=new Date();const off=s.day_off;if(off&&off!=="Dam olish kuni yo'q"&&WD[now.getDay()===0?6:now.getDay()-1]===off)return false;const wh=s.working_hours;if(!wh||!wh.includes('-'))return true;const p=wh.split('-');if(p.length!==2)return true;const pa=p[0].trim().split(':'),pb=p[1].trim().split(':');if(pa.length!==2||pb.length!==2)return true;const f=[+pa[0],+pa[1]],t=[+pb[0],+pb[1]];if(isNaN(f[0])||isNaN(t[0]))return true;const nm=now.getHours()*60+now.getMinutes(),fm=f[0]*60+f[1],tm=t[0]*60+t[1];return fm<=tm?(nm>=fm&&nm<tm):(nm>=fm||nm<tm)}
-function closedWarn(name){alert(`${name||'Bu servis'} hozir ishlamayapti — ish vaqti tugagan yoki bugun dam olish kuni. Iltimos, ish vaqtida qayta urinib ko'ring.`)}
+// Servis yopiq: hozir borib bo'lmaydi, lekin ish vaqtiga bron qilish mumkin. true = bron qilishni tanladi.
+function closedWarn(name){return confirm(`${name||'Bu servis'} hozir ishlamayapti — ish vaqti tugagan yoki bugun dam olish kuni.
+
+Ish vaqtiga bron qilishingiz mumkin. Bron qilasizmi?`)}
 
 /* ---------- nav ---------- */
 const NAV=[['home','home','Bosh sahifa'],['types','grid','Xizmatlar'],['masters','users','Ustalar va servislar'],['orders','file','Buyurtmalarim'],['cars','car','Mening mashinalarim'],['notifs','chat','Xabarlar'],['history','clock','Buyurtmalar tarixi'],['faq','help',"Ko'p beriladigan savollar"],['profile','settings','Profil sozlamalari']];
@@ -516,7 +519,7 @@ function serviceSheet(s){
    </div>`);
   $('#sb').onclick=()=>{closeSheet();
     if(callOutOnly)callOutSheet(s);
-    else{if(!isOpenNow(s))return closedWarn(s.name);serviceDetail(s.id)}};
+    else serviceDetail(s.id)};
 }
 /* Servisgacha yo'l ko'rsatish: Google Maps / Yandex navigatsiyasini ochadi (telefonda ilovaning o'zi ochiladi) */
 const navBtns=s=>s.latitude==null||s.longitude==null?'':`<div style="display:flex;gap:8px;margin-top:12px">
@@ -532,12 +535,12 @@ function serviceMastersSheet(s,catId,catName,masters){
    <small style="color:var(--t3)">Reytingi eng yuqori usta birinchi</small>
    <div style="margin-top:10px">${masters.length?masters.map((m,i)=>masterRow(m,i)).join(''):'<div class="empty">Bu servisda usta topilmadi</div>'}</div>`);
   $$('#sheet [data-master]').forEach(el=>el.onclick=()=>{const m=masters[+el.dataset.master];
-    if(!isOpenNow(m))return closedWarn(m.service_name);closeSheet();masterBook(m,catName)});
+    closeSheet();masterBook(m,catName)});
 }
 /* usta tanlangach: xizmat turi tanlanmagan bo'lsa, avval xizmat turini tanlatadi */
 async function masterBook(m,catName){
-  if(!isOpenNow(m))return closedWarn(m.service_name);
-  const go2=cat=>bookingPage({serviceName:m.service_name,serviceId:m.service_id,category:cat,masterId:m.master_id,masterName:m.name});
+  if(!isOpenNow(m)&&!closedWarn(m.service_name))return;
+  const go2=cat=>bookingPage({serviceName:m.service_name,serviceId:m.service_id,category:cat,masterId:m.master_id,masterName:m.name,closed:!isOpenNow(m)});
   if(catName)return go2(catName);
   const r=await api('/api/services/'+m.service_id);
   const cats=((r.ok&&r.d.categories)||[]).filter(c=>c.is_active!==false);
@@ -727,7 +730,7 @@ async function professionMastersPage(prof){
 }
 /* Usta tanlandi: aynan shu ustadagi xizmatlar -> tanlab buyurtma berish */
 async function masterServicesPage(m,prof){
-  if(!isOpenNow(m))return closedWarn(m.service_name);
+  if(!isOpenNow(m)&&!closedWarn(m.service_name))return;
   killMaps();
   $('#view').innerHTML='<div class="empty full">Yuklanmoqda...</div>';
   const r=await api(`/api/masters/${m.master_id}/services?service_id=${m.service_id}`);
@@ -755,7 +758,7 @@ async function masterServicesPage(m,prof){
   draw();
   $('#msGo').onclick=()=>{
     if(!sel.size)return toast('Iltimos, avval xizmat turini tanlang');
-    bookingPage({serviceName:m.service_name,serviceId:m.service_id,category:[...sel].join(', '),masterId:m.master_id,masterName:m.name});
+    bookingPage({serviceName:m.service_name,serviceId:m.service_id,category:[...sel].join(', '),masterId:m.master_id,masterName:m.name,closed:!isOpenNow(m)});
   };
 }
 
@@ -816,9 +819,9 @@ async function serviceDetail(id,catName){
   $('#showMap')&&($('#showMap').onclick=()=>nearbyMapPage(null,null,{id:s.id,name:s.name,address:s.address,latitude:s.latitude,longitude:s.longitude,provider_type:s.provider_type}));
   $('#orderBtn').onclick=()=>{
     if(callOutOnly)return callOutSheet(s);
-    if(!isOpenNow(s))return closedWarn(s.name);
     if(!selected.size)return toast('Iltimos, avval xizmat turini tanlang');
-    bookingPage({serviceName:s.name,serviceId:s.id,category:[...selected].join(', ')})};
+    if(!isOpenNow(s)&&!closedWarn(s.name))return;
+    bookingPage({serviceName:s.name,serviceId:s.id,category:[...selected].join(', '),closed:!isOpenNow(s)})};
 }
 
 /* =====================================================================
@@ -846,6 +849,8 @@ async function bookingPage(o){
   checkLoc();
   $('#tNow').onclick=()=>{orderType='now';$('#tNow').className='on';$('#tSch').className='';$('#schBox').style.display='none'};
   $('#tSch').onclick=()=>{orderType='scheduled';$('#tSch').className='on';$('#tNow').className='';$('#schBox').style.display='block'};
+  // Servis hozir yopiq: faqat ish vaqtiga bron qilinadi.
+  if(o.closed){$('#tSch').onclick();$('#tNow').onclick=()=>toast('Servis hozir yopiq — faqat ish vaqtiga bron qilish mumkin')}
   $('#submitBtn').onclick=async()=>{
     if(orderType==='scheduled'){const v=$('#schIn').value;if(!v)return toast('Bron uchun sana va vaqtni tanlang');sched=new Date(v).toISOString()}
     if(!loc){await checkLoc();if(!loc)return toast('Buyurtma berish uchun joylashuvni yoqish shart')}
