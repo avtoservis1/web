@@ -187,7 +187,7 @@ function loginScreen(){
     if(!$('#lw').value){busy=false;return toast('Parolni kiriting')}
     const btn=$('#lb');btn.disabled=true;btn.textContent='Kirilmoqda...';
     // SMS faqat shu yerda, 1 marta: backend parolni tekshirib, kerak bo'lsa yuboradi
-    const r=await api('/api/login',{m:'POST',b:{phone,password:$('#lw').value}});
+    const r=await api('/api/login',{m:'POST',b:{phone,password:$('#lw').value,app:'user'}});
     btn.disabled=false;btn.textContent='Kirish';busy=false;
     if(!r.ok)return toast(r.msg||'Xatolik');
     if(r.d.requires_otp)return loginOtpScreen(phone);
@@ -1070,7 +1070,7 @@ async function locationsPage(type,title){
    ===================================================================== */
 async function profilePage(){
   if(!S.token)return $('#view').innerHTML=`<div class="col full" style="max-width:420px;margin:30px auto"><div class="card" style="text-align:center;padding:30px"><h2 style="justify-content:center;margin-bottom:16px">Profil</h2><button class="btn" id="li">Tizimga kirish</button></div></div>`,$('#li').onclick=()=>loginScreen();
-  const r=await api('/api/users/me?phone='+encodeURIComponent(S.phone||''));
+  const r=await api('/api/users/me?phone='+encodeURIComponent(S.phone||'')+'&user_id='+encodeURIComponent(S.uid||''));
   $('#view').innerHTML=`<div class="col full" style="max-width:560px;margin:0 auto">
    <div class="card" style="text-align:center;padding:24px">
     <div style="width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#d7e6ff,#e9f1ff);display:grid;place-items:center;color:var(--p);margin:0 auto 12px">${I('user',36)}</div>
@@ -1088,7 +1088,7 @@ async function profilePage(){
   $('#lo').onclick=logout;
   $('#pEdit').onclick=()=>{modal(`<h3>Profilni tahrirlash</h3><div class="field"><label>Ism va familiya</label><input id="en" value="${esc(S.name||'')}"></div><button class="btn w" id="es">Saqlash</button>`);
     $('#es').onclick=async()=>{const nm=$('#en').value.trim();if(!nm)return toast('Ismingizni kiriting');
-      const r=await api(`/api/users/me?phone=${encodeURIComponent(S.phone)}&name=${encodeURIComponent(nm)}`,{m:'PUT'});
+      const r=await api(`/api/users/me?phone=${encodeURIComponent(S.phone)}&name=${encodeURIComponent(nm)}&user_id=${encodeURIComponent(S.uid||'')}`,{m:'PUT'});
       if(!r.ok)return toast(r.msg||'Saqlanmadi');S.name=nm;localStorage.setItem('user_name',nm);closeModal();drawNav();toast('Profil yangilandi');profilePage()}};
   $('#pPass').onclick=()=>{modal(`<h3>Parolni o'zgartirish</h3><div class="field"><label>Joriy parol</label><input id="p1" type="password"></div><div class="field"><label>Yangi parol</label><input id="p2" type="password"></div><div class="field"><label>Yangi parolni tasdiqlang</label><input id="p3" type="password"></div><button class="btn w" id="ps">Saqlash</button>`);
     $('#ps').onclick=async()=>{if($('#p2').value.length<6)return toast('Yangi parol kamida 6 ta belgi');if($('#p2').value!==$('#p3').value)return toast('Parollar mos kelmadi');
