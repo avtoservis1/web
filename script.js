@@ -154,6 +154,11 @@ function saveAuth(d,phone){if((d.role||'user')!=='user'){alert(NOT_CLIENT_MSG);r
 function logout(){['token','user_id','role','user_name','phone'].forEach(k=>localStorage.removeItem(k));AIH.length=0;AI_CID=null;Object.assign(S,{token:null,uid:null,name:null,role:null,unread:0});drawNav();go('home')}
 // Avval usta/admin raqami bilan kirib qolgan bo'lsa - chiqarib yuboriladi.
 if(S.token&&S.role&&S.role!=='user'){['token','user_id','role','user_name','phone'].forEach(k=>localStorage.removeItem(k));Object.assign(S,{token:null,uid:null,name:null,role:null})}
+// Saqlangan sessiya serverdagi akkauntga mosmi (user_id, telefon, rol) - mos kelmasa chiqariladi.
+async function checkSession(){if(!S.token||!S.uid)return;const d=s=>String(s||'').replace(/\D/g,'').slice(-9);
+  try{const r=await fetch(API+'/api/users/'+encodeURIComponent(S.uid)+'/session');if(r.status!==200&&r.status!==404)return;const u=r.status===200?await r.json():null;
+    if(!u||u.role!=='user'||u.is_active===false||(S.phone&&d(u.phone)!==d(S.phone))){logout();alert("Akkaunt ma'lumotlari mos kelmadi. Iltimos, o'z raqamingiz bilan qayta kiring.");return}
+    S.name=u.name||S.name;localStorage.setItem('user_name',S.name)}catch(e){}}
 
 async function autoLoginTest(){const r=await api('/api/login',{m:'POST',b:{phone:TEST_PHONE,password:TEST_PASS}});if(r.ok)saveAuth(r.d,TEST_PHONE);else toast(r.msg||'Xatolik')}
 
@@ -1249,7 +1254,7 @@ $('#city').innerHTML=I('pin',17)+' Toshkent shahri';$('#sIc').innerHTML=I('searc
    $('#premSub').onclick=()=>{sheet(`<div style="text-align:center;padding:4px 0 6px"><div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#2f6bff,#5b9bff);display:grid;place-items:center;color:#fff;margin:0 auto 12px">${I('crown',30)}</div><h3 style="margin:0 0 8px">Premium obuna</h3><p style="font-size:13px;color:var(--t2);line-height:1.55;margin:0 0 16px">Bu xizmat vaqtincha ishlamayapti. To'liq ma'lumot olish uchun operator bilan bog'laning.</p><div class="row" style="justify-content:center;gap:8px"><span>Operator</span><b>${OP}</b></div><br><a class="btn w" href="tel:${OP.replace(/\s/g,'')}">${I('phone',16)} Operatorga qo'ng'iroq qilish</a></div>`);document.body.classList.remove('menu')}}})();
 $('#sidefoot').innerHTML=`<div class="sup"><span class="sup-ic">${I('headset',24)}</span><div><small>Qo'llab-quvvatlash</small><b>+998 77 090 73 94</b><span>24/7</span></div></div>`;
 getLocation();drawNav();unread();
-if(S.token)go('home');else loginScreen();
+if(S.token){go('home');checkSession()}else loginScreen();
 /* =====================================================================
    KO'P BERILADIGAN SAVOLLAR + AI javob
    ===================================================================== */
