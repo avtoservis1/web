@@ -144,10 +144,16 @@ const isTestPhone=p=>p.replace(/\D/g,'')===TEST_PHONE.replace(/\D/g,'');
 const normPhone=p=>'+998'+p.replace(/\D/g,'').replace(/^998/,'');
 const fmtPhoneIn=p=>{const d=p.replace(/\D/g,'').slice(0,9);let out='';for(let i=0;i<d.length;i++){out+=d[i];if(i===1||i===4||i===6)out+=' '}return out.trim()};
 
-function saveAuth(d,phone){S.token=d.token;S.uid=String(d.user_id);S.role=d.role||'user';S.name=d.name||phone;S.phone=phone;
+// Sayt - mijozlar uchun: usta yoki admin raqami bilan kirib bo'lmaydi (aks holda
+// buyurtma usta akkauntidan ketib, ustaga boshqa profil ma'lumotlari chiqadi).
+const NOT_CLIENT_MSG="Bu raqam usta akkauntiga tegishli. Usta bo'lsangiz — GoFix ustalar ilovasidan foydalaning. Mijoz sifatida buyurtma berish uchun boshqa raqam bilan ro'yxatdan o'ting.";
+function saveAuth(d,phone){if((d.role||'user')!=='user'){alert(NOT_CLIENT_MSG);return}
+  S.token=d.token;S.uid=String(d.user_id);S.role=d.role||'user';S.name=d.name||phone;S.phone=phone;
   localStorage.setItem('token',S.token);localStorage.setItem('user_id',S.uid);localStorage.setItem('role',S.role);localStorage.setItem('phone',phone);localStorage.setItem('user_name',S.name);
   unread();toast('Xush kelibsiz!');go('home')}
 function logout(){['token','user_id','role','user_name','phone'].forEach(k=>localStorage.removeItem(k));AIH.length=0;AI_CID=null;Object.assign(S,{token:null,uid:null,name:null,role:null,unread:0});drawNav();go('home')}
+// Avval usta/admin raqami bilan kirib qolgan bo'lsa - chiqarib yuboriladi.
+if(S.token&&S.role&&S.role!=='user'){['token','user_id','role','user_name','phone'].forEach(k=>localStorage.removeItem(k));Object.assign(S,{token:null,uid:null,name:null,role:null})}
 
 async function autoLoginTest(){const r=await api('/api/login',{m:'POST',b:{phone:TEST_PHONE,password:TEST_PASS}});if(r.ok)saveAuth(r.d,TEST_PHONE);else toast(r.msg||'Xatolik')}
 
