@@ -548,6 +548,8 @@ function serviceMastersSheet(s,catId,catName,masters){
   $$('#sheet [data-master]').forEach(el=>el.onclick=()=>{const m=masters[+el.dataset.master];
     closeSheet();masterBook(m,catName)});
 }
+// Xizmat tanlanmasa buyurtma ustaning kasbi bo'yicha ko'rik bo'ladi (narxni usta aytadi).
+const masterCheckup=(m,prof)=>{const p=m.profession||prof;return p?p+" (ko'rik)":"Usta ko'rigi"};
 /* usta tanlangach: xizmat turi tanlanmagan bo'lsa, avval xizmat turini tanlatadi */
 async function masterBook(m,catName){
   if(!isOpenNow(m)&&!closedWarn(m.service_name))return;
@@ -564,7 +566,8 @@ async function masterBook(m,catName){
     return `<div class="svcrow ${on?'sel':''}" data-mc="${esc(c.category)}"><span class="cb">${on?I('check',13):''}</span><span class="nm">${esc(c.category)}</span><span class="pr">${c.price?money(c.price):''}</span></div>`}).join('');
     $$('#mcList [data-mc]').forEach(el=>el.onclick=()=>{const n=el.dataset.mc;sel.has(n)?sel.delete(n):sel.add(n);draw()})};
   draw();
-  $('#mcGo').onclick=()=>{if(!sel.size)return toast('Iltimos, avval xizmat turini tanlang');closeSheet();go2([...sel].join(', '))};
+  // Xizmat turini tanlash ixtiyoriy: tanlanmasa usta ko'rigi sifatida beriladi.
+  $('#mcGo').onclick=()=>{closeSheet();go2(sel.size?[...sel].join(', '):masterCheckup(m))};
 }
 function masterRow(m,i){return `<div class="svcrow" data-master="${i}">
   <div class="ic c2" style="width:46px;height:46px;margin:0;flex:none">${I('user',20)}</div>
@@ -768,8 +771,7 @@ async function masterServicesPage(m,prof){
   };
   draw();
   $('#msGo').onclick=()=>{
-    if(!sel.size)return toast('Iltimos, avval xizmat turini tanlang');
-    bookingPage({serviceName:m.service_name,serviceId:m.service_id,category:[...sel].join(', '),masterId:m.master_id,masterName:m.name,closed:!isOpenNow(m)});
+    bookingPage({serviceName:m.service_name,serviceId:m.service_id,category:sel.size?[...sel].join(', '):masterCheckup(m,prof&&prof.name),masterId:m.master_id,masterName:m.name,closed:!isOpenNow(m)});
   };
 }
 
