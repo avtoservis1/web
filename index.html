@@ -3,35 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gofix — Online avtoservis</title>
+<meta name="theme-color" content="#2f6bff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%232f6bff%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3EG%3C/text%3E%3C/svg%3E">
+<meta name="description" content="GoFix — online avtoservis: yaqin atrofdagi ustalar, evakuator, benzin chaqiruvi, avtozapchastlar va tuning.">
+<title>GoFix — Online avtoservis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css">
-<base target="_blank">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script type="module" src="js/main.js"></script>
 </head>
 <body>
 <div id="app">
-  <aside class="side" id="side">
-    <div class="logo">Gofi<i>x</i><small>Online avtoservis</small></div>
+  <!-- Chap menyu -->
+  <aside class="side" id="side" aria-label="Asosiy menyu">
+    <div class="side-top">
+      <div class="logo" role="link" tabindex="0">Gofi<i>x</i><small>Online avtoservis</small></div>
+      <button class="iconbtn side-close" id="sideClose" aria-label="Menyuni yopish"></button>
+    </div>
     <nav id="nav"></nav>
+    <div class="prem" id="sidePrem"></div>
+    <div class="rvbox rvside" id="sideRv"></div>
     <div class="sidefoot" id="sidefoot"></div>
   </aside>
+  <div class="scrim" id="scrim"></div>
+
   <div class="main">
+    <!-- Mobil ilovani yuklab olish lentasi -->
+    <div class="appbar" id="appBar" hidden></div>
+    <!-- Yuqori panel -->
     <header class="top">
-      <button class="burger" id="burger" aria-label="Menyu"></button>
+      <button class="iconbtn burger" id="burger" aria-label="Menyu"></button>
+      <div class="logo logo-m" role="link" tabindex="0">Gofi<i>x</i></div>
       <div class="city" id="city"></div>
-      <label class="search"><span id="sIc"></span><input id="q" placeholder="Xizmat yoki ustani qidirish..."></label>
-      <button class="bell" id="bell" title="Xabarnomalar"><span id="bIc"></span><i id="bellN" hidden></i></button>
-      <button class="user" id="userBtn"><span class="ava" id="ava">?</span><span id="uname">Kirish</span></button>
+      <label class="search" id="searchBox"><span id="sIc"></span><input id="q" type="search" placeholder="Xizmat yoki ustani qidirish..." aria-label="Qidirish" autocomplete="off"></label>
+      <div class="top-r">
+        <button class="iconbtn bell" id="bell" aria-label="Xabarlar" hidden></button>
+        <div class="userbox" id="userBox"></div>
+      </div>
     </header>
-    <main id="view"></main>
+    <div class="guest-cta" id="guestCta" hidden></div>
+    <main id="view" tabindex="-1"></main>
   </div>
-  <nav class="tabbar" id="tabbar"></nav>
+
+  <!-- Pastki tablar (telefon) -->
+  <nav class="tabbar" id="tabbar" aria-label="Bo'limlar"></nav>
 </div>
-<div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet" id="sheet"></div></div>
-<div class="modal" id="modal" hidden><div class="box" id="box"></div></div>
-<div class="toast" id="toast"></div>
-<script src="script.js"></script>
+
+<!-- Overlaylar -->
+<div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="modal" id="modal" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<div class="auth-wrap" id="authWrap" hidden><div class="auth" id="auth" role="dialog" aria-modal="true" aria-label="Ro'yxatdan o'tish"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">GoFix ishlashi uchun brauzerda JavaScript yoqilgan bo'lishi kerak.</p></noscript>
 </body>
 </html>
