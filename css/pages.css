@@ -10,6 +10,7 @@
 .mk-shop, .mk-drv { width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 2px solid #2f6bff; box-shadow: 0 3px 10px rgba(0,0,0,.3); display: grid; place-items: center; color: #2f6bff; }
 .mk-shop { border-color: #16a34a; color: #16a34a; }
 
+
 /* ---- servis / usta sahifasi ---- */
 .svc-hero { display: flex; gap: 18px; align-items: center; }
 .svc-logo { width: 84px; height: 84px; border-radius: 22px; background: #e5eeff center / cover no-repeat; display: grid; place-items: center; color: var(--p); flex: none; }
